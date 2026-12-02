@@ -7,7 +7,6 @@ interface Props {
   current: 'home' | 'blog'
 }
 const { title, description, current } = Astro.props
-const home = current === 'home' ? '' : '/'
 ---
 <html lang="ja">
   <head>
@@ -22,11 +21,7 @@ const home = current === 'home' ? '' : '/'
       <div class="container">
         <a href="/" class="logo"><span class="accent">~/</span>sayuprc</a>
         <nav aria-label="メインメニュー" class="nav">
-          <a href={`${home}#about`}>about</a>
-          <a href={`${home}#stack`}>stack</a>
-          <a href={`${home}#projects`}>projects</a>
           <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>blog</a>
-          <a href={`${home}#contact`}>contact</a>
         </nav>
       </div>
     </header>
