@@ -8,6 +8,7 @@ interface Props {
 }
 const { title, description, current } = Astro.props
 ---
+
 <html lang="ja">
   <head>
     <meta charset="utf-8" />
@@ -19,9 +20,13 @@ const { title, description, current } = Astro.props
   <body>
     <header class="site-header">
       <div class="container">
-        <a href="/" class="logo"><span class="accent">~/</span>sayuprc</a>
+        <a href="/" class="logo">
+          <span class="accent">~/</span>sayuprc
+        </a>
         <nav aria-label="メインメニュー" class="nav">
-          <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>blog</a>
+          <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>
+            blog
+          </a>
         </nav>
       </div>
     </header>

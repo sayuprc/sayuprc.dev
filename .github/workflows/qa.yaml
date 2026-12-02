@@ -1,0 +1,121 @@
+name: QA
+
+on:
+  pull_request:
+  push:
+    branches:
+      - dev
+      - main
+
+permissions:
+  contents: read
+
+# PR への追加 push で古い実行を止める。PR 以外は run_id で group を分け、dev や main の実行を止めない
+concurrency:
+  group: qa-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  SITE_URL: http://localhost:4321
+  CONTENT_DIR: sample/posts
+
+jobs:
+  format:
+    name: Format
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.3.0
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Format
+        run: pnpm format:check
+
+  lint:
+    name: Lint
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.3.0
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Lint
+        run: pnpm lint:check
+
+  style:
+    name: Style
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.3.0
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Style
+        run: pnpm style:check
+
+  typecheck:
+    name: Type Check
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.3.0
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Type Check
+        run: pnpm check
+
+  build:
+    name: Build
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.3.0
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Build
+        run: pnpm build

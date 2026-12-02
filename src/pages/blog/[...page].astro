@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro'
-import Base from '../../layouts/Base.astro'
 import PostIndex from '../../components/PostIndex.astro'
+import Base from '../../layouts/Base.astro'
 import { getPosts } from '../../lib/posts.ts'
 
 const pageUrl = (n: number) => (n === 1 ? '/blog/' : `/blog/page/${n}/`)
@@ -18,6 +18,7 @@ export const getStaticPaths = (async () => {
 
 const { posts, allPosts, current, total } = Astro.props
 ---
+
 <Base title="blog" current="blog">
   <main>
     <section class="container narrow page-head">
@@ -28,7 +29,9 @@ const { posts, allPosts, current, total } = Astro.props
       {total > 1 && (
         <nav aria-label="ページ送り" class="paging">
           {current > 1 ? <a href={pageUrl(current - 1)}>← newer</a> : <span class="faint">← newer</span>}
-          <span class="muted">page {current} / {total}</span>
+          <span class="muted">
+            page {current} / {total}
+          </span>
           {current < total ? <a href={pageUrl(current + 1)}>older →</a> : <span class="faint">older →</span>}
         </nav>
       )}
