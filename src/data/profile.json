@@ -1,0 +1,33 @@
+{
+  "name": "sayuprc",
+  "role": "Software Engineer",
+  "specialty": "[専門領域：例 Web・バックエンド]",
+  "intro": "[一文の自己紹介。何を作っていて、何に興味があるかを書きます。]",
+  "about": [
+    "[経歴や現在の仕事について 2〜3 文。どんなチームで、どんな課題に取り組んでいるか。]",
+    "[仕事以外で興味があること、大事にしている考え方など。]"
+  ],
+  "facts": [
+    { "label": "location", "value": "[拠点]" },
+    { "label": "current", "value": "[所属・役割]" },
+    { "label": "focus", "value": "[注力テーマ]" }
+  ],
+  "stack": [
+    { "label": "languages", "items": ["[TypeScript]", "[Go]", "[Python]", "[言語]"] },
+    { "label": "frameworks", "items": ["[React]", "[Next.js]", "[フレームワーク]"] },
+    { "label": "infra & tools", "items": ["[AWS]", "[Docker]", "[GitHub Actions]", "[ツール]"] }
+  ],
+  "projects": [
+    { "kind": "oss", "title": "[プロジェクト名 1]", "desc": "[何を解決するものか、1〜2 文で。]", "tech": "[使用技術]", "url": "#" },
+    { "kind": "product", "title": "[プロジェクト名 2]", "desc": "[何を解決するものか、1〜2 文で。]", "tech": "[使用技術]", "url": "#" },
+    { "kind": "side project", "title": "[プロジェクト名 3]", "desc": "[何を解決するものか、1〜2 文で。]", "tech": "[使用技術]", "url": "#" }
+  ],
+  "contact": {
+    "lead": "[お仕事の相談・登壇依頼など、受け付けている内容を一文で。]",
+    "links": [
+      { "label": "email", "text": "[you@example.com]", "href": "mailto:you@example.com" },
+      { "label": "github", "text": "@sayuprc", "href": "https://github.com/sayuprc" },
+      { "label": "x", "text": "[@your-id]", "href": "https://x.com/" }
+    ]
+  }
+}
