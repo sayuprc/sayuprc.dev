@@ -1,0 +1,5 @@
+saveExact: true
+# 公開から 7 日 (分単位) 経っていないものは入れない
+minimumReleaseAge: 10080
+allowBuilds:
+  sharp: false
