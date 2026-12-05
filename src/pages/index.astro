@@ -1,0 +1,96 @@
+---
+import profile from '../data/profile.json'
+import { formatDate } from '../../lib/content/post.ts'
+import Base from '../layouts/Base.astro'
+import SectionTitle from '../components/SectionTitle.astro'
+import { getPosts } from '../lib/posts.ts'
+
+const recent = (await getPosts()).slice(0, 3)
+---
+<Base current="home" description={profile.intro}>
+  <main>
+    <section id="top" class="container hero">
+      <p class="prompt"><span class="accent">$</span> whoami</p>
+      <h1>{profile.name}</h1>
+      <p class="role">{profile.role} <span class="faint">/</span> {profile.specialty}</p>
+      <p class="lead">{profile.intro}</p>
+      <div class="actions">
+        <a href="#projects" class="btn btn-primary">view projects →</a>
+        <a href="https://github.com/sayuprc" class="btn btn-ghost">GitHub</a>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container split">
+        <SectionTitle num="01" title="about" />
+        <div class="body">
+          {profile.about.map((t) => <p class="body-text">{t}</p>)}
+          <dl class="facts">
+            {profile.facts.map((f) => <div class="card"><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack" class="section">
+      <div class="container split">
+        <SectionTitle num="02" title="stack" />
+        <div class="body">
+          {profile.stack.map((g) => (
+            <div class="tag-group">
+              <p>// {g.label}</p>
+              <ul class="tags">{g.items.map((t) => <li class="tag">{t}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="container stack-col">
+        <SectionTitle num="03" title="projects" />
+        <div class="projects">
+          {profile.projects.map((p) => (
+            <a href={p.url} class="project">
+              <span class="kind">{p.kind}</span>
+              <h3>{p.title}</h3>
+              <p class="desc">{p.desc}</p>
+              <p class="tech">{p.tech}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="blog" class="section">
+      <div class="container stack-col">
+        <div class="row-between">
+          <SectionTitle num="04" title="recent posts" />
+          <a href="/blog/" class="mono">all posts →</a>
+        </div>
+        <ul class="post-rows">
+          {recent.map((p) => (
+            <li>
+              <a href={`/blog/${p.slug}/`}>
+                <span class="date">{formatDate(p.publishedAt)}</span>
+                <span class="title">{p.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact">
+      <div class="container stack-col">
+        <p class="mono accent" style="margin: 0; font-size: 13px">05</p>
+        <h2>お気軽にご連絡ください。</h2>
+        <p class="lead" style="margin: 0">{profile.contact.lead}</p>
+        <div class="terminal">
+          <p><span class="accent">$</span> cat contact.txt</p>
+          {profile.contact.links.map((l) => <a href={l.href}><span class="label">{l.label}</span>→ {l.text}</a>)}
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

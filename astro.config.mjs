@@ -1,4 +1,12 @@
 // @ts-check
+import process from 'node:process'
 import { defineConfig } from 'astro/config'
+import { loadEnv } from 'vite'
 
-export default defineConfig({})
+// astro.config の評価時には .env がまだ読み込まれていないので、自分で読む
+const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '')
+if (!env.SITE_URL) throw new Error('SITE_URL にサイトの URL を指定してください')
+
+export default defineConfig({
+  site: env.SITE_URL,
+})
