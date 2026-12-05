@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import satori from 'satori'
 import sharp from 'sharp'
 import { formatDate, type Post } from '../../lib/content/post.ts'
+import { AUTHOR } from './site.ts'
 
 export const OGP_SIZE = { width: 1200, height: 630 }
 
@@ -112,7 +113,7 @@ export async function renderOgp(post: Post): Promise<Buffer> {
             'div',
             { display: 'flex', alignItems: 'center', gap: 16 },
             { type: 'img', props: { src: avatar, width: 48, height: 48, style: { borderRadius: 999 } } },
-            h('span', { fontFamily: MONO, fontSize: 24, fontWeight: 500 }, 'sayuprc'),
+            h('span', { fontFamily: MONO, fontSize: 24, fontWeight: 500 }, AUTHOR),
           ),
           h('span', { fontFamily: MONO, fontSize: 20, color: ACCENT }, post.tags.map((t) => `#${t}`).join(' ')),
         ),

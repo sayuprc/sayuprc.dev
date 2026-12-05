@@ -1,4 +1,5 @@
 ---
+import { AUTHOR, SITE_NAME } from '../lib/site.ts'
 import '../styles/site.css'
 
 interface Props {
@@ -10,9 +11,7 @@ interface Props {
   ogType?: 'website' | 'article'
 }
 const { title, description, current, ogImage, ogType = 'website' } = Astro.props
-// サイト名は SITE_URL のドメイン。preview 環境では、そのドメインがタブに出る
-const siteName = new URL('/', Astro.site).hostname
-const pageTitle = title ? `${title} - ${siteName}` : siteName
+const pageTitle = title ? `${title} - ${SITE_NAME}` : SITE_NAME
 ---
 
 <html lang="ja" data-theme="dark">
@@ -27,7 +26,7 @@ const pageTitle = title ? `${title} - ${siteName}` : siteName
     {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
-    <meta property="og:site_name" content="sayuprc" />
+    <meta property="og:site_name" content={SITE_NAME} />
     {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site)} />}
     {ogImage && <meta property="og:image:width" content="1200" />}
     {ogImage && <meta property="og:image:height" content="630" />}
@@ -49,7 +48,7 @@ const pageTitle = title ? `${title} - ${siteName}` : siteName
     <slot />
     <footer class="site-footer">
       <div class="container">
-        <span>© 2026 sayuprc</span>
+        <span>© 2026 {AUTHOR}</span>
       </div>
     </footer>
   </body>
