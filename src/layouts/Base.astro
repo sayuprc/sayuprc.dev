@@ -1,5 +1,11 @@
 ---
 import { AUTHOR, SITE_NAME } from '../lib/site.ts'
+// Google Fonts から読み込むと、CSS の @import、Google の CSS、フォントのファイルを順に待つことになるので、
+// 自分のサイトから配信する。日本語は、太さごとのファイルより CSS が小さい variable 版を使う
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import '@fontsource/ibm-plex-mono/700.css'
+import '@fontsource-variable/noto-sans-jp'
 import '../styles/site.css'
 
 interface Props {
