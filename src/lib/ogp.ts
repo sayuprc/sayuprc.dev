@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import satori from 'satori'
 import sharp from 'sharp'
 import { formatDate, type Post } from '../../lib/content/post.ts'
-import { AUTHOR } from './site.ts'
+import { AUTHOR, SITE_NAME } from './site.ts'
 
 export const OGP_SIZE = { width: 1200, height: 630 }
 
@@ -80,7 +80,7 @@ export async function renderOgp(post: Post): Promise<Buffer> {
           background: '#11151A',
           borderBottom: '1px solid #1F242C',
         },
-        h('span', {}, '~/sayuprc/blog'),
+        h('span', {}, `~/${SITE_NAME}/blog`),
         h('span', {}, formatDate(post.publishedAt)),
       ),
       h(
