@@ -17,7 +17,7 @@ const { post, newer, older } = Astro.props
 const minDepth = Math.min(...post.toc.map((h) => h.depth))
 ---
 
-<Base title={post.title} description={post.excerpt} current="blog">
+<Base title={post.title} description={post.excerpt} current="blog" ogImage={`/ogp/${post.slug}.png`} ogType="article">
   <main class="container post-layout">
     <article>
       <a href="/blog/" class="back">
