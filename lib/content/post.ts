@@ -9,6 +9,8 @@ export type Post = {
   excerpt: string
   toc: { id: string; text: string; depth: number }[]
   html: string
+  // 記事と同じディレクトリに置いた画像など。path は記事のページからの相対パス、source は元のファイルの絶対パス
+  assets: { path: string; source: string }[]
 }
 
 export function formatDate(iso: string): string {

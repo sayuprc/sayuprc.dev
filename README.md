@@ -8,6 +8,16 @@ sayuprc の個人サイトのエンジン。記事を受け取り、Astro で静
 | `CONTENT_DIR` | 記事 (Markdown) の配置場所                     |
 | `PREVIEW`     | `1` にすると、下書きと予約公開の記事も出力する |
 
+## 記事の置き方
+
+```text
+CONTENT_DIR/
+├── hello.md        # /blog/hello/
+└── trip/           # /blog/trip/
+    ├── article.md  # ディレクトリの直下に .md を 1 つだけ置く。名前は自由
+    └── photo.png   # /blog/trip/photo.png。記事からは ![](./photo.png) で参照する
+```
+
 ## 手元で動かす
 
 ```sh
