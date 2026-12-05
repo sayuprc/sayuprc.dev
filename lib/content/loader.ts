@@ -53,12 +53,14 @@ const codeFrame: ShikiTransformer = {
   },
 }
 
-// <XPost url="https://x.com/<user>/status/<id>" /> の行を、Ox Content でポストのカードにする。
-// ビルド時に本文や画像を取得し、画像は public/ox-content/twitter/ に保存する
+// 次の行を、ビルド時に内容を取得して Ox Content でカードにする
+// - <XPost url="https://x.com/<user>/status/<id>" />: X のポスト。画像は public/ox-content/twitter/ に保存する
+// - <OgCard url="https://example.com/" />: 他のサイトのリンク。OGP のタイトルや画像を出す
+// - <GitHub repo="<owner>/<name>" />: GitHub のリポジトリ
 const oxContent: OxContentOptions = {
   embeds: { twitter: { fetch: true, lang: 'ja', timeZone: 'Asia/Tokyo', appearance: 'full' } },
 }
-const X_POST = /^<(?:XPost|Tweet)\b/
+const EMBED = /^<(?:XPost|Tweet|OgCard|GitHub)\b/
 
 // 記事に書いた HTML は捨てる。Ox Content が出したカードだけを、そのまま出力する
 const oxHtml = new WeakSet<Html>()
@@ -151,8 +153,8 @@ async function parsePost({ slug, file, assets }: Source, now: Date): Promise<Pos
   // カードの HTML を本文の文字数に数えないよう、置き換える前に数える
   const readMinutes = Math.max(1, Math.ceil(toString(tree).length / 500))
   for (const node of tree.children) {
-    if (node.type !== 'html' || !X_POST.test(node.value)) continue
-    node.value = (await renderMarkdown(node.value, file, oxContent)).html
+    if (node.type !== 'html' || !EMBED.test(node.value)) continue
+    node.value = `<div class="embed">${(await renderMarkdown(node.value, file, oxContent)).html}</div>`
     oxHtml.add(node)
   }
 

@@ -48,6 +48,20 @@ CONTENT_DIR/
 - 取得できないとき (削除、非公開など) は、リンクだけのカードになる
 - 取得結果は `.cache/ox-content/twitter/`、アイコンと画像は `public/ox-content/twitter/` に保存する
 
+### リンクのカード
+
+ほかのサイトや GitHub のリンクも、同じように 1 行で書くとカードになる。ビルド時に内容を取得する。
+
+```md
+<OgCard url="https://example.com/" />
+<GitHub repo="<owner>/<name>" />
+<GitHub url="https://github.com/<owner>/<name>/blob/<ref>/<path>" />
+```
+
+- `OgCard` は、そのサイトの OGP のタイトル、説明、画像を出す。画像はそのサイトから読み込む。取得できないときは、ドメインだけのリンクになる
+- `GitHub repo=` は、リポジトリの説明、言語、スターとフォークの数を出す
+- `GitHub url=` は、ファイルの中身をコードとして出す。`#L10-L20` を付けると、その行だけを出す
+
 ## 手元で動かす
 
 ```sh

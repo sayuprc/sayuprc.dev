@@ -774,14 +774,14 @@ a:hover {
   color: var(--accent);
 }
 
-/* 本文に紛れてリンクだと分からないので、下線を付ける。見出しのリンクは上で除く。X のポストのカードは、Ox Content の見た目のままにする */
-.prose :not(:is(h1, h2, h3, h4, h5, h6, .ox-tweet, .ox-tweet *)) > a {
+/* 本文に紛れてリンクだと分からないので、下線を付ける。見出しのリンクは上で除く。X のポストなどのカードは、Ox Content の見た目のままにする */
+.prose :not(:is(h1, h2, h3, h4, h5, h6, .embed, .embed *)) > a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 /* 白は本文の色と明るさがほとんど変わらず、ホバーしているか分かりにくいので、薄くする */
-.prose :not(:is(h1, h2, h3, h4, h5, h6, .ox-tweet, .ox-tweet *)) > a:hover {
+.prose :not(:is(h1, h2, h3, h4, h5, h6, .embed, .embed *)) > a:hover {
   color: var(--muted);
 }
 
@@ -842,10 +842,10 @@ a:hover {
   content: 'note: ';
 }
 
-/* 取得できなかった X のポストは、Ox Content がリンクだけのカードにする。その色やリンクの見た目は
-   Ox Content のサイト全体のテーマ (core.css) に定義されていて、読み込むとこのサイトの見た目まで変わるので、
-   カードに必要な分だけを、そのダークテーマの値で書き写す。取得できたポストのカードは twitter-full.css が受け持つ */
-.ox-tweet {
+/* Ox Content のカードの色やリンクの見た目は、Ox Content のサイト全体のテーマ (core.css) に定義されていて、
+   読み込むとこのサイトの見た目まで変わるので、カードに必要な分だけを、そのダークテーマの値で書き写す。
+   取得できなかった X のポストのリンクだけのカードも、これで表示する */
+.embed {
   --octc-color-bg: #060816;
   --octc-color-bg-alt: #0d1528;
   --octc-color-text: #ebf2ff;
@@ -854,6 +854,12 @@ a:hover {
   --octc-color-primary: #86a4da;
   --octc-color-primary-hover: #a3bbe8;
   --octc-color-code-bg: #0a1020;
+  --octc-color-code-title-bg: rgb(15 23 42 / 82%);
+  --octc-color-code-title-text: #d7e2f7;
+  --octc-color-code-title-border: rgb(131 151 184 / 22%);
+  --octc-color-code-frame-border: rgb(34 50 82 / 92%);
+  --octc-color-danger: #dc2626;
+  --octc-font-mono: 'IBM Plex Mono', 'SFMono-Regular', consolas, monospace;
 
   font-family: 'IBM Plex Sans', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', sans-serif;
   line-height: 1.7;
@@ -861,19 +867,19 @@ a:hover {
 }
 
 /* :where で詳細度を下げ、カードの要素ごとの色 (social.css) を優先させる */
-:where(.ox-tweet) a {
+:where(.embed) a {
   color: var(--octc-color-primary);
   text-decoration: none;
 }
 
-:where(.ox-tweet) a:hover {
+:where(.embed) a:hover {
   color: var(--octc-color-primary-hover);
   text-decoration: underline;
 }
 
 /* 大きい画像が本文の幅からはみ出さないようにする。幅を指定した画像も、本文より広ければ縮める。
-   X のポストのカードの画像は、カードの CSS に任せる */
-.prose img:not(.ox-tweet *) {
+   カードの画像は、カードの CSS に任せる */
+.prose img:not(.embed *) {
   max-width: 100%;
   height: auto;
 }
