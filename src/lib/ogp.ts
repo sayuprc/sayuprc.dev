@@ -80,7 +80,7 @@ export async function renderOgp(post: Post): Promise<Buffer> {
           background: '#11151A',
           borderBottom: '1px solid #1F242C',
         },
-        h('span', {}, `~/${SITE_NAME}/blog`),
+        h('span', {}, `~${SITE_NAME}/blog`),
         h('span', {}, formatDate(post.publishedAt)),
       ),
       h(
