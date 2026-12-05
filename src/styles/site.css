@@ -870,3 +870,10 @@ a:hover {
   color: var(--octc-color-primary-hover);
   text-decoration: underline;
 }
+
+/* 大きい画像が本文の幅からはみ出さないようにする。幅を指定した画像も、本文より広ければ縮める。
+   X のポストのカードの画像は、カードの CSS に任せる */
+.prose img:not(.ox-tweet *) {
+  max-width: 100%;
+  height: auto;
+}

@@ -5,7 +5,7 @@ import { renderMarkdown } from '@ox-content/vite-plugin/markdown'
 import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
 import GithubSlugger from 'github-slugger'
 import matter from 'gray-matter'
-import type { Html, Root } from 'mdast'
+import type { Html, Parent, Root } from 'mdast'
 import { toString } from 'mdast-util-to-string'
 import rehypeStringify from 'rehype-stringify'
 import remarkGfm from 'remark-gfm'
@@ -73,6 +73,20 @@ const toHtml = unified()
 
 type Source = { slug: string; file: string; assets: Post['assets'] }
 
+// ![猫](./cat.jpg){width=400} のように画像の直後に書いた {width=<px>} を、その画像の表示幅にする
+const IMAGE_WIDTH = /^\{width=(\d+)\}/
+function applyImageWidths(parent: Parent) {
+  parent.children.forEach((node, i) => {
+    if ('children' in node) applyImageWidths(node)
+    const next = parent.children[i + 1]
+    if (node.type !== 'image' || next?.type !== 'text') return
+    const match = next.value.match(IMAGE_WIDTH)
+    if (!match) return
+    node.data = { ...node.data, hProperties: { ...node.data?.hProperties, width: Number(match[1]) } }
+    next.value = next.value.slice(match[0].length)
+  })
+}
+
 // /blog/page/2/ や /blog/tags/<tag>/ と URL がぶつかるので、この名前で始まる slug は使えない
 const RESERVED = ['page', 'tags']
 
@@ -119,6 +133,7 @@ async function parsePost({ slug, file, assets }: Source, now: Date): Promise<Pos
   if (Number.isNaN(publishedAt.getTime())) throw new Error(`${file}: published_at が日時でない`)
 
   const tree = (await parser.run(parser.parse(content))) as Root
+  applyImageWidths(tree)
   const slugger = new GithubSlugger()
   const toc: Post['toc'] = []
   for (const node of tree.children) {
