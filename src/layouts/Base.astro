@@ -10,7 +10,9 @@ interface Props {
   ogType?: 'website' | 'article'
 }
 const { title, description, current, ogImage, ogType = 'website' } = Astro.props
-const pageTitle = title ? `${title} — sayuprc` : 'sayuprc'
+// サイト名は SITE_URL のドメイン。preview 環境では、そのドメインがタブに出る
+const siteName = new URL('/', Astro.site).hostname
+const pageTitle = title ? `${title} - ${siteName}` : siteName
 ---
 
 <html lang="ja" data-theme="dark">
