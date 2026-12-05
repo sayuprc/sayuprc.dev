@@ -41,7 +41,6 @@ const MUTED = '#8B949E'
 const MONO = 'IBM Plex Mono'
 const PADDING = 48
 
-// デザインの OGP A 案 (ターミナルの窓に記事タイトルを出す)
 export async function renderOgp(post: Post): Promise<Buffer> {
   const { fonts, avatar } = await assets
   const tree = h(
