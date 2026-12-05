@@ -28,6 +28,18 @@ CONTENT_DIR/
   - 整理用のディレクトリに、ファイルが直接置いてある
   - パスが `page/` か `tags/` で始まる (一覧のページ送りやタグ別の一覧と URL がぶつかる)
 
+### X のポストの埋め込み
+
+[Ox Content](https://github.com/ubugeeei-prod/ox-content) の書き方で、1 行にポストの URL を書く。ビルド時にポストの本文、投稿者、画像、いいね数などを取得して、カードにする。
+
+```md
+<XPost url="https://x.com/<user>/status/<id>" />
+```
+
+- 前後は空行で区切る。ほかの HTML は出力されない
+- 取得できないとき (削除、非公開など) は、リンクだけのカードになる
+- 取得結果は `.cache/ox-content/twitter/`、アイコンと画像は `public/ox-content/twitter/` に保存する
+
 ## 手元で動かす
 
 ```sh

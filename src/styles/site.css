@@ -594,7 +594,7 @@ a:hover {
   padding-bottom: 120px;
 }
 
-.post-layout article {
+.post-layout > article {
   display: flex;
   flex: 999 1 560px;
   flex-direction: column;
@@ -840,4 +840,21 @@ a:hover {
   font-size: 13px;
   color: var(--accent);
   content: 'note: ';
+}
+
+/* Ox Content が出す X のポストのカード (lib/content/loader.ts) を、サイトの色に合わせる */
+.ox-tweet {
+  --octc-color-text: var(--text);
+  --octc-color-text-muted: var(--muted);
+  --octc-color-border: var(--border-strong);
+  --octc-color-primary: var(--accent);
+  --octc-color-bg: var(--bg);
+  --octc-color-bg-alt: var(--surface);
+  --octc-color-code-bg: var(--surface);
+}
+
+/* 本文のリンクの下線は、カードの中では付けない。名前やハンドルまで線が引かれて読みにくい */
+.prose .ox-tweet a {
+  color: inherit;
+  text-decoration: none;
 }
