@@ -126,8 +126,10 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 32px;
+  align-items: center;
   padding-top: 128px;
   padding-bottom: 112px;
+  text-align: center;
 }
 
 .hero p,
@@ -135,10 +137,14 @@ a:hover {
   margin: 0;
 }
 
-.prompt {
+/* ターミナルに打ったコマンドを、そのまま見出しにする */
+.command {
+  margin: 0;
   font-family: var(--mono);
-  font-size: 14px;
-  color: var(--muted);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
 }
 
 .hero-name {
@@ -146,20 +152,13 @@ a:hover {
   flex-wrap: wrap;
   gap: 28px;
   align-items: center;
+  justify-content: center;
 }
 
 .avatar {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
   width: 112px;
   height: 112px;
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px dashed var(--faint);
   border-radius: 999px;
 }
 
@@ -176,16 +175,21 @@ a:hover {
   color: var(--text-soft);
 }
 
-.lead {
-  max-width: 640px;
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
   font-size: 17px;
-  color: var(--muted);
+  line-height: 1.9;
+  color: var(--text-soft);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  justify-content: center;
   margin-top: 8px;
 }
 
@@ -205,6 +209,12 @@ a:hover {
   border: 1px solid var(--border-strong);
 }
 
+.btn-icon {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
 .btn-accent {
   color: var(--text);
   border: 1px solid var(--accent);
@@ -219,61 +229,22 @@ a:hover {
   padding-bottom: 96px;
 }
 
-.split {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 48px;
-}
-
-.split > .body {
-  display: flex;
-  flex-direction: column;
-  grid-column: span 2;
-  gap: 20px;
-  min-width: 0;
-}
-
 .stack-col {
   display: flex;
   flex-direction: column;
   gap: 48px;
 }
 
-.section-title {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.section-title p,
-.section-title h2 {
-  margin: 0;
-}
-
-.section-title .num {
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--accent);
-}
-
-.section-title h2 {
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.body-text {
-  margin: 0;
-  font-size: 17px;
-  color: var(--text-soft);
-}
-
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
-  margin: 8px 0 0;
+  width: 100%;
+  max-width: 720px;
+  margin: 0;
   font-family: var(--mono);
   font-size: 14px;
+  text-align: left;
 }
 
 .card {
@@ -292,14 +263,21 @@ a:hover {
   margin: 4px 0 0;
 }
 
-.skills {
-  gap: 28px;
+.skills,
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
 }
 
 .tag-group {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
 .tag-group p {
@@ -328,10 +306,14 @@ a:hover {
   border-radius: 6px;
 }
 
-.projects {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
+/* カードの背景と同じ色だとタグが埋もれるので、カードの中ではページの背景色にする */
+.tag-group .tag {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  background: var(--bg);
 }
 
 .project {
@@ -421,49 +403,17 @@ a:hover {
 }
 
 .post-rows .date {
-  min-width: 110px;
+  min-width: 220px;
   font-family: var(--mono);
   font-size: 14px;
   color: var(--muted);
+  white-space: pre;
 }
 
 .post-rows .title {
   flex: 1 1 320px;
   font-size: 18px;
   font-weight: 500;
-}
-
-.contact > .container {
-  gap: 28px;
-  padding-bottom: 120px;
-}
-
-.contact .lead {
-  max-width: 560px;
-  margin: 0;
-}
-
-.terminal {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 560px;
-  padding: 24px 28px;
-  font-family: var(--mono);
-  font-size: 15px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.terminal p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.terminal .label {
-  display: inline-block;
-  min-width: 8ch;
 }
 
 /* blog */
@@ -475,15 +425,8 @@ a:hover {
   padding-bottom: 48px;
 }
 
-.page-head p,
-.page-head h1 {
-  margin: 0;
-}
-
-.page-head h1 {
-  font-size: clamp(36px, 5vw, 56px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.page-head .command {
+  font-size: 32px;
 }
 
 .blog-body {
@@ -645,6 +588,21 @@ a:hover {
   color: var(--accent);
   border: 1px solid var(--border-strong);
   border-radius: 999px;
+}
+
+/* project */
+.project-index {
+  padding-bottom: 120px;
+}
+
+.post-header .lead {
+  margin: 0;
+  font-size: 17px;
+  color: var(--text-soft);
+}
+
+.project-link {
+  align-self: flex-start;
 }
 
 .rule {

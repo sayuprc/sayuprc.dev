@@ -13,7 +13,4 @@ export default defineConfig({
   integrations: [sitemap()],
   // サイト内のリンクにマウスを乗せた時点でページを読み込んでおき、押したときにすぐ開けるようにする
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  // トップページを作り込むまではブログだけ公開する。Cloudflare では public/_redirects の転送が先に効く。
-  // こちらは Cloudflare を通さない pnpm dev などのために残す
-  redirects: { '/': '/blog/' },
 })
