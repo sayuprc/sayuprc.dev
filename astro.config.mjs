@@ -9,4 +9,6 @@ if (!env.SITE_URL) throw new Error('SITE_URL にサイトの URL を指定して
 
 export default defineConfig({
   site: env.SITE_URL,
+  // トップページを作り込むまではブログだけ公開する
+  redirects: { '/': '/blog/' },
 })

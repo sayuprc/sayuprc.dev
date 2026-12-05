@@ -25,9 +25,8 @@
   "contact": {
     "lead": "[お仕事の相談・登壇依頼など、受け付けている内容を一文で。]",
     "links": [
-      { "label": "email", "text": "[you@example.com]", "href": "mailto:you@example.com" },
       { "label": "github", "text": "@sayuprc", "href": "https://github.com/sayuprc" },
-      { "label": "x", "text": "[@your-id]", "href": "https://x.com/" }
+      { "label": "twitter", "text": "@sayuprc", "href": "https://twitter.com/sayuprc" }
     ]
   }
 }

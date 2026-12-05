@@ -4,15 +4,17 @@ import { allTags, formatDate } from '../../lib/content/post.ts'
 
 interface Props {
   posts: Post[]
+  // タグの一覧を作る元。一覧をページ分割しても全タグを出すため posts とは別に受け取る
+  tags?: Post[]
   // 絞り込み中のタグ。null なら全件
   tag: string | null
 }
-const { posts, tag } = Astro.props
+const { posts, tags = posts, tag } = Astro.props
 const visible = tag ? posts.filter((p) => p.tags.includes(tag)) : posts
 ---
 <nav aria-label="タグで絞り込む" class="filters">
   <a href="/blog/" class="chip" aria-current={tag === null ? 'page' : undefined}>all</a>
-  {allTags(posts).map((t) => (
+  {allTags(tags).map((t) => (
     <a href={`/blog/tags/${t}/`} class="chip" aria-current={tag === t ? 'page' : undefined}>#{t}</a>
   ))}
 </nav>

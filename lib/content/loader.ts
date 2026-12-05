@@ -5,7 +5,7 @@ import { unified } from 'unified'
 import remarkParse from 'remark-parse'
 import remarkGfm from 'remark-gfm'
 import remarkRehype from 'remark-rehype'
-import rehypeShiki from '@shikijs/rehype'
+import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
 import rehypeStringify from 'rehype-stringify'
 import GithubSlugger from 'github-slugger'
 import { toString } from 'mdast-util-to-string'
@@ -19,8 +19,23 @@ export type LoadOptions = {
   includeUnpublished?: boolean
 }
 
+type ShikiTransformer = NonNullable<RehypeShikiOptions['transformers']>[number]
+
+// ```ts title="foo.ts" のように書くと、コードブロックの上にファイル名と言語を出す
+const codeFrame: ShikiTransformer = {
+  root(root) {
+    const title = this.options.meta?.__raw?.match(/title="([^"]+)"/)?.[1] ?? ''
+    const span = (text: string) => ({ type: 'element' as const, tagName: 'span', properties: {}, children: [{ type: 'text' as const, value: text }] })
+    const caption = { type: 'element' as const, tagName: 'figcaption', properties: {}, children: [span(title), span(this.options.lang)] }
+    return { type: 'root', children: [{ type: 'element', tagName: 'figure', properties: { class: 'code' }, children: [caption, ...root.children.filter((n) => n.type === 'element')] }] }
+  },
+}
+
 const parser = unified().use(remarkParse).use(remarkGfm)
-const toHtml = unified().use(remarkRehype).use(rehypeShiki, { theme: 'github-dark' }).use(rehypeStringify)
+const toHtml = unified()
+  .use(remarkRehype)
+  .use(rehypeShiki, { theme: 'github-dark', transformers: [codeFrame] })
+  .use(rehypeStringify)
 
 async function parsePost(file: string, now: Date): Promise<Post> {
   const { data, content } = matter(await readFile(file, 'utf8'))
