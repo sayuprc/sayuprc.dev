@@ -10,13 +10,23 @@ sayuprc の個人サイトのエンジン。記事を受け取り、Astro で静
 
 ## 記事の置き方
 
+記事は、直下に `.md` を 1 つだけ置いたディレクトリにする。URL はそのディレクトリのパスになる。
+
 ```text
 CONTENT_DIR/
-├── hello.md        # /blog/hello/
-└── trip/           # /blog/trip/
-    ├── article.md  # ディレクトリの直下に .md を 1 つだけ置く。名前は自由
-    └── photo.png   # /blog/trip/photo.png。記事からは ![](./photo.png) で参照する
+├── hello/
+│   └── article.md      # /blog/hello/。.md の名前は自由
+└── 2026/               # .md がないディレクトリは整理用
+    └── trip/
+        ├── article.md  # /blog/2026/trip/
+        └── photo.png   # /blog/2026/trip/photo.png。記事からは ![](./photo.png) で参照する
 ```
+
+- `CONTENT_DIR` の直下に置いた `.md` は記事にしない
+- 次の場合はビルドを止める
+  - 記事のディレクトリの中に、別の `.md` がある
+  - 整理用のディレクトリに、ファイルが直接置いてある
+  - パスが `page/` か `tags/` で始まる (一覧のページ送りやタグ別の一覧と URL がぶつかる)
 
 ## 手元で動かす
 

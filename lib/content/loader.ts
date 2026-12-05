@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
-import { basename, join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
 import GithubSlugger from 'github-slugger'
 import matter from 'gray-matter'
@@ -59,35 +59,42 @@ const toHtml = unified()
 
 type Source = { slug: string; file: string; assets: Post['assets'] }
 
-// 記事は posts/<slug>.md か、画像などと一緒にまとめた posts/<slug>/<任意の名前>.md に置く
-async function findSources(dir: string): Promise<Source[]> {
+// /blog/page/2/ や /blog/tags/<tag>/ と URL がぶつかるので、この名前で始まる slug は使えない
+const RESERVED = ['page', 'tags']
+
+// 記事は、直下に .md を 1 つだけ置いたディレクトリ。slug は CONTENT_DIR からのパス (例: 2026/trip)
+// 直下に .md がないディレクトリは整理用として中を探す。CONTENT_DIR の直下の .md は記事にしない
+async function findSources(root: string): Promise<Source[]> {
   const sources: Source[] = []
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.')) continue
-    const path = join(dir, entry.name)
-    if (entry.isFile() && entry.name.endsWith('.md')) {
-      sources.push({ slug: basename(entry.name, '.md'), file: path, assets: [] })
-    } else if (entry.isDirectory()) {
-      sources.push(await findBundle(path))
+  const walk = async (dir: string) => {
+    const entries = (await readdir(dir, { withFileTypes: true })).filter((e) => !e.name.startsWith('.'))
+    if (dir !== root && entries.some((e) => e.isFile() && e.name.endsWith('.md'))) {
+      sources.push(await readBundle(root, dir))
+      return
     }
+    // .md を置き忘れたディレクトリの画像などを、黙って捨てないようにする
+    const stray = entries.find((e) => e.isFile() && !(dir === root && e.name.endsWith('.md')))
+    if (stray) throw new Error(`${dir}: 記事の .md がないディレクトリに ${stray.name} がある`)
+    for (const e of entries) if (e.isDirectory()) await walk(join(dir, e.name))
   }
-  const slugs = sources.map((s) => s.slug)
-  const duplicated = slugs.find((s, i) => slugs.indexOf(s) !== i)
-  if (duplicated) throw new Error(`${dir}: ${duplicated} の記事が複数ある`)
+  await walk(root)
   return sources
 }
 
-async function findBundle(dir: string): Promise<Source> {
+async function readBundle(root: string, dir: string): Promise<Source> {
+  const slug = relative(root, dir).split(sep).join('/')
+  if (RESERVED.includes(slug.split('/')[0])) throw new Error(`${dir}: ${RESERVED.join(' / ')} で始まる slug は使えない`)
   const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
     .filter((e) => e.isFile() && !e.name.startsWith('.'))
     .map((e) => join(e.parentPath, e.name))
-  // ディレクトリの直下にある .md だけを記事とみなす。サブディレクトリの .md は素材として扱う
-  const articles = files.filter((f) => f.endsWith('.md') && relative(dir, f) === basename(f))
-  if (articles.length !== 1) throw new Error(`${dir}: 記事の .md を 1 つだけ置いてください (${articles.length} 個ある)`)
+  const mds = files.filter((f) => f.endsWith('.md'))
+  // 中に別の .md があると、整理用のつもりのディレクトリが記事として扱われ、下の記事が画像などとして公開されてしまう
+  if (mds.length !== 1)
+    throw new Error(`${dir}: 記事のディレクトリには .md を 1 つだけ置いてください (${mds.length} 個ある)`)
   return {
-    slug: basename(dir),
-    file: articles[0],
-    assets: files.filter((f) => f !== articles[0]).map((f) => ({ path: relative(dir, f), source: f })),
+    slug,
+    file: mds[0],
+    assets: files.filter((f) => f !== mds[0]).map((f) => ({ path: relative(dir, f).split(sep).join('/'), source: f })),
   }
 }
 
