@@ -37,60 +37,64 @@ const jsonLd = JSON.stringify({
   <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
   <main class="container post-layout">
     <article>
-      <a href="/blog/" class="back">
-        <span class="accent">$</span>&nbsp;cd ../blog
-      </a>
-      <div class="meta">
-        <time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-        <span aria-hidden="true" class="faint">
-          ·
-        </span>
-        <span>{post.readMinutes} min read</span>
-      </div>
-      <h1>{post.title}</h1>
-      <ul class="tags">
-        {post.tags.map((t) => (
-          <li>
-            <a href={`/blog/tags/${t}/`} class="pill">
-              #{t}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div class="rule"></div>
-      <div class="prose" set:html={post.html} />
-      <div class="rule"></div>
-      <nav aria-label="前後の記事" class="pager">
-        {older && (
-          <a href={`/blog/${older.slug}/`}>
-            <span class="dir">← prev</span>
-            <span class="title">{older.title}</span>
-          </a>
-        )}
-        {newer && (
-          <a href={`/blog/${newer.slug}/`}>
-            <span class="dir">next →</span>
-            <span class="title">{newer.title}</span>
-          </a>
-        )}
-      </nav>
-    </article>
-    {post.toc.length > 0 && (
-      <aside aria-label="目次" class="toc">
-        <p>
-          <span class="accent">$</span>&nbsp;grep '^#' article.md
-        </p>
-        <ol>
-          {post.toc.map((h) => (
-            <li style={`margin-left: ${(h.depth - minDepth) * 2}ch`}>
-              <a href={`#${h.id}`} data-id={h.id}>
-                {h.text}
+      <header class="post-header">
+        <a href="/blog/" class="back">
+          <span class="accent">$</span>&nbsp;cd ../blog
+        </a>
+        <div class="meta">
+          <time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+          <span aria-hidden="true" class="faint">
+            ·
+          </span>
+          <span>{post.readMinutes} min read</span>
+        </div>
+        <h1>{post.title}</h1>
+        <ul class="tags">
+          {post.tags.map((t) => (
+            <li>
+              <a href={`/blog/tags/${t}/`} class="pill">
+                #{t}
               </a>
             </li>
           ))}
-        </ol>
-      </aside>
-    )}
+        </ul>
+      </header>
+      {post.toc.length > 0 && (
+        <aside aria-label="目次" class="toc">
+          <p>
+            <span class="accent">$</span>&nbsp;grep '^#' article.md
+          </p>
+          <ol>
+            {post.toc.map((h) => (
+              <li style={`margin-left: ${(h.depth - minDepth) * 2}ch`}>
+                <a href={`#${h.id}`} data-id={h.id}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )}
+      <div class="post-body">
+        <div class="rule"></div>
+        <div class="prose" set:html={post.html} />
+        <div class="rule"></div>
+        <nav aria-label="前後の記事" class="pager">
+          {older && (
+            <a href={`/blog/${older.slug}/`}>
+              <span class="dir">← prev</span>
+              <span class="title">{older.title}</span>
+            </a>
+          )}
+          {newer && (
+            <a href={`/blog/${newer.slug}/`}>
+              <span class="dir">next →</span>
+              <span class="title">{newer.title}</span>
+            </a>
+          )}
+        </nav>
+      </div>
+    </article>
   </main>
 </Base>
 <script>

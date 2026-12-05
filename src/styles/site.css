@@ -589,21 +589,36 @@ a:hover {
 
 /* post */
 .post-layout {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 64px;
-  align-items: flex-start;
   padding-top: 72px;
   padding-bottom: 120px;
 }
 
-.post-layout > article {
+/* 狭い画面では、タイトルの下に目次、その下に本文を縦に並べる */
+.post-layout > article,
+.post-header,
+.post-body {
   display: flex;
-  flex: 999 1 560px;
   flex-direction: column;
   gap: 28px;
   min-width: 0;
-  max-width: 720px;
+}
+
+/* 本文 560px と目次 220px が横に並ぶ幅から、目次を右の列に出す */
+@media (width >= 892px) {
+  .post-layout > article {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 720px) minmax(220px, 1fr);
+    gap: 28px 64px;
+  }
+
+  .post-header {
+    grid-area: 1 / 1;
+  }
+
+  .post-body {
+    grid-area: 2 / 1;
+  }
 }
 
 .back {
@@ -638,13 +653,22 @@ a:hover {
 }
 
 .toc {
-  position: sticky;
-  top: 24px;
   display: flex;
-  flex: 1 1 220px;
   flex-direction: column;
   gap: 14px;
-  padding-top: 60px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+@media (width >= 892px) {
+  .toc {
+    position: sticky;
+    top: 24px;
+    grid-area: 1 / 2 / 3;
+    align-self: start;
+    padding-top: 60px;
+    border-top: 0;
+  }
 }
 
 .toc p {
