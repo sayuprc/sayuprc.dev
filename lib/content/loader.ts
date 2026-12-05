@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
+import type { OxContentOptions } from '@ox-content/vite-plugin'
 import { renderMarkdown } from '@ox-content/vite-plugin/markdown'
 import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
 import GithubSlugger from 'github-slugger'
@@ -54,7 +55,9 @@ const codeFrame: ShikiTransformer = {
 
 // <XPost url="https://x.com/<user>/status/<id>" /> の行を、Ox Content でポストのカードにする。
 // ビルド時に本文や画像を取得し、画像は public/ox-content/twitter/ に保存する
-const oxContent = { embeds: { twitter: { fetch: true, lang: 'ja', timeZone: 'Asia/Tokyo' } } }
+const oxContent: OxContentOptions = {
+  embeds: { twitter: { fetch: true, lang: 'ja', timeZone: 'Asia/Tokyo', appearance: 'full' } },
+}
 const X_POST = /^<(?:XPost|Tweet)\b/
 
 // 記事に書いた HTML は捨てる。Ox Content が出したカードだけを、そのまま出力する

@@ -842,9 +842,9 @@ a:hover {
   content: 'note: ';
 }
 
-/* Ox Content が出す X のポストのカード (lib/content/loader.ts) を、Ox Content の標準の見た目にする。
-   その見た目は Ox Content のサイト全体のテーマ (core.css) に頼っていて、読み込むとこのサイトの見た目まで変わるので、
-   カードに必要な分だけを、そのダークテーマの値で書き写す */
+/* 取得できなかった X のポストは、Ox Content がリンクだけのカードにする。その色やリンクの見た目は
+   Ox Content のサイト全体のテーマ (core.css) に定義されていて、読み込むとこのサイトの見た目まで変わるので、
+   カードに必要な分だけを、そのダークテーマの値で書き写す。取得できたポストのカードは twitter-full.css が受け持つ */
 .ox-tweet {
   --octc-color-bg: #060816;
   --octc-color-bg-alt: #0d1528;
