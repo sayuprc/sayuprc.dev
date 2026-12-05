@@ -8,7 +8,7 @@ tags: [sample, embed]
 
 ## X のポスト
 
-<XPost url="https://x.com/jack/status/20" />
+<XPost url="https://x.com/sayuprc/status/2127768510009151865" />
 
 ## ほかのサイトのリンク
 
