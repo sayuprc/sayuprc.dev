@@ -47,11 +47,15 @@ async function parsePost(file: string, now: Date): Promise<Post> {
   const slugger = new GithubSlugger()
   const toc: Post['toc'] = []
   for (const node of tree.children) {
-    if (node.type !== 'heading' || node.depth !== 2) continue
+    if (node.type !== 'heading') continue
     const text = toString(node)
     const id = slugger.slug(text)
     node.data = { ...node.data, hProperties: { id } }
-    toc.push({ id, text })
+    // 見出しの中にリンクがあると <a> が入れ子になり HTML として不正になるので、その見出しは包まない
+    if (!node.children.some((c) => c.type === 'link')) {
+      node.children = [{ type: 'link', url: `#${id}`, children: node.children }]
+    }
+    toc.push({ id, text, depth: node.depth })
   }
 
   const firstParagraph = tree.children.find((n) => n.type === 'paragraph')

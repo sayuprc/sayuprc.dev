@@ -13,6 +13,8 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths
 
 const { post, newer, older } = Astro.props
+// 記事が h3 から始まっても目次の左端をそろえるため、最も浅い見出しを基準に字下げする
+const minDepth = Math.min(...post.toc.map((h) => h.depth))
 ---
 <Base title={post.title} description={post.excerpt} current="blog">
   <main class="container post-layout">
@@ -36,8 +38,26 @@ const { post, newer, older } = Astro.props
     {post.toc.length > 0 && (
       <aside aria-label="目次" class="toc">
         <p>// contents</p>
-        <ol>{post.toc.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+        <ol>
+          {post.toc.map((h) => (
+            <li style={`margin-left: ${(h.depth - minDepth) * 2}ch`}><a href={`#${h.id}`} data-id={h.id}>{h.text}</a></li>
+          ))}
+        </ol>
       </aside>
     )}
   </main>
 </Base>
+<script>
+  // 読んでいる位置の見出しを目次で強調する
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')]
+  const headings = links.map((a) => document.getElementById(a.dataset.id ?? ''))
+  const update = () => {
+    let current = 0
+    headings.forEach((h, i) => {
+      if (h && h.getBoundingClientRect().top <= 96) current = i
+    })
+    links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')))
+  }
+  addEventListener('scroll', update, { passive: true })
+  update()
+</script>

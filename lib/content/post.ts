@@ -7,7 +7,7 @@ export type Post = {
   tags: string[]
   readMinutes: number
   excerpt: string
-  toc: { id: string; text: string }[]
+  toc: { id: string; text: string; depth: number }[]
   html: string
 }
 
