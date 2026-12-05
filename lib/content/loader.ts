@@ -1,9 +1,11 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
+import type { OxContentOptions } from '@ox-content/vite-plugin'
+import { renderMarkdown } from '@ox-content/vite-plugin/markdown'
 import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
 import GithubSlugger from 'github-slugger'
 import matter from 'gray-matter'
-import type { Root } from 'mdast'
+import type { Html, Root } from 'mdast'
 import { toString } from 'mdast-util-to-string'
 import rehypeStringify from 'rehype-stringify'
 import remarkGfm from 'remark-gfm'
@@ -51,11 +53,23 @@ const codeFrame: ShikiTransformer = {
   },
 }
 
+// <XPost url="https://x.com/<user>/status/<id>" /> の行を、Ox Content でポストのカードにする。
+// ビルド時に本文や画像を取得し、画像は public/ox-content/twitter/ に保存する
+const oxContent: OxContentOptions = {
+  embeds: { twitter: { fetch: true, lang: 'ja', timeZone: 'Asia/Tokyo', appearance: 'full' } },
+}
+const X_POST = /^<(?:XPost|Tweet)\b/
+
+// 記事に書いた HTML は捨てる。Ox Content が出したカードだけを、そのまま出力する
+const oxHtml = new WeakSet<Html>()
+
 const parser = unified().use(remarkParse).use(remarkGfm)
 const toHtml = unified()
-  .use(remarkRehype)
+  .use(remarkRehype, {
+    handlers: { html: (_state, node: Html) => (oxHtml.has(node) ? { type: 'raw', value: node.value } : undefined) },
+  })
   .use(rehypeShiki, { theme: 'github-dark', transformers: [codeFrame] })
-  .use(rehypeStringify)
+  .use(rehypeStringify, { allowDangerousHtml: true })
 
 type Source = { slug: string; file: string; assets: Post['assets'] }
 
@@ -119,6 +133,14 @@ async function parsePost({ slug, file, assets }: Source, now: Date): Promise<Pos
     toc.push({ id, text, depth: node.depth })
   }
 
+  // カードの HTML を本文の文字数に数えないよう、置き換える前に数える
+  const readMinutes = Math.max(1, Math.ceil(toString(tree).length / 500))
+  for (const node of tree.children) {
+    if (node.type !== 'html' || !X_POST.test(node.value)) continue
+    node.value = (await renderMarkdown(node.value, file, oxContent)).html
+    oxHtml.add(node)
+  }
+
   const firstParagraph = tree.children.find((n) => n.type === 'paragraph')
   return {
     slug,
@@ -127,7 +149,7 @@ async function parsePost({ slug, file, assets }: Source, now: Date): Promise<Pos
     draft: data.draft === true,
     scheduled: publishedAt > now,
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    readMinutes: Math.max(1, Math.ceil(toString(tree).length / 500)),
+    readMinutes,
     excerpt: firstParagraph ? toString(firstParagraph).slice(0, 120) : '',
     toc,
     html: toHtml.stringify(await toHtml.run(tree)),

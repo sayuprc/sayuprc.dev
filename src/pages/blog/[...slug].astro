@@ -1,4 +1,6 @@
 ---
+import '@ox-content/vite-plugin/styles/social.css'
+import '@ox-content/vite-plugin/styles/twitter-full.css'
 import type { GetStaticPaths } from 'astro'
 import { formatDate } from '../../../lib/content/post.ts'
 import Base from '../../layouts/Base.astro'
@@ -75,6 +77,11 @@ const minDepth = Math.min(...post.toc.map((h) => h.depth))
   </main>
 </Base>
 <script>
+  import { initTweetCards } from '@ox-content/vite-plugin/twitter/client'
+
+  // X のポストのカードの「リンクをコピー」を動かす
+  initTweetCards()
+
   // 読んでいる位置の見出しを目次で強調する
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')]
   const headings = links.map((a) => document.getElementById(a.dataset.id ?? ''))

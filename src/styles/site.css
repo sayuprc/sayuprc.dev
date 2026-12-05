@@ -594,7 +594,7 @@ a:hover {
   padding-bottom: 120px;
 }
 
-.post-layout article {
+.post-layout > article {
   display: flex;
   flex: 999 1 560px;
   flex-direction: column;
@@ -774,14 +774,14 @@ a:hover {
   color: var(--accent);
 }
 
-/* 本文に紛れてリンクだと分からないので、下線を付ける。見出しのリンクは上で除く */
-.prose :not(:is(h1, h2, h3, h4, h5, h6)) > a {
+/* 本文に紛れてリンクだと分からないので、下線を付ける。見出しのリンクは上で除く。X のポストのカードは、Ox Content の見た目のままにする */
+.prose :not(:is(h1, h2, h3, h4, h5, h6, .ox-tweet, .ox-tweet *)) > a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 /* 白は本文の色と明るさがほとんど変わらず、ホバーしているか分かりにくいので、薄くする */
-.prose :not(:is(h1, h2, h3, h4, h5, h6)) > a:hover {
+.prose :not(:is(h1, h2, h3, h4, h5, h6, .ox-tweet, .ox-tweet *)) > a:hover {
   color: var(--muted);
 }
 
@@ -840,4 +840,33 @@ a:hover {
   font-size: 13px;
   color: var(--accent);
   content: 'note: ';
+}
+
+/* 取得できなかった X のポストは、Ox Content がリンクだけのカードにする。その色やリンクの見た目は
+   Ox Content のサイト全体のテーマ (core.css) に定義されていて、読み込むとこのサイトの見た目まで変わるので、
+   カードに必要な分だけを、そのダークテーマの値で書き写す。取得できたポストのカードは twitter-full.css が受け持つ */
+.ox-tweet {
+  --octc-color-bg: #060816;
+  --octc-color-bg-alt: #0d1528;
+  --octc-color-text: #ebf2ff;
+  --octc-color-text-muted: #8ea0bf;
+  --octc-color-border: #223252;
+  --octc-color-primary: #86a4da;
+  --octc-color-primary-hover: #a3bbe8;
+  --octc-color-code-bg: #0a1020;
+
+  font-family: 'IBM Plex Sans', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  line-height: 1.7;
+  color: var(--octc-color-text);
+}
+
+/* :where で詳細度を下げ、カードの要素ごとの色 (social.css) を優先させる */
+:where(.ox-tweet) a {
+  color: var(--octc-color-primary);
+  text-decoration: none;
+}
+
+:where(.ox-tweet) a:hover {
+  color: var(--octc-color-primary-hover);
+  text-decoration: underline;
 }
