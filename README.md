@@ -2,7 +2,9 @@
 
 sayuprc の個人サイトのエンジン。記事とプロジェクトを受け取り、Astro で静的なサイトとして `dist/` に出力する。
 
-| 入力           | 説明                                                                           |
+次の値を環境変数で渡す。
+
+| 環境変数       | 説明                                                                           |
 | -------------- | ------------------------------------------------------------------------------ |
 | `SITE_URL`     | サイトの URL。Astro の `site` に渡す                                           |
 | `CONTENT_DIR`  | 記事 (Markdown) の配置場所                                                     |
@@ -11,7 +13,7 @@ sayuprc の個人サイトのエンジン。記事とプロジェクトを受け
 
 ## 記事の置き方
 
-記事は、直下に `.md` を 1 つだけ置いたディレクトリにする。URL はそのディレクトリのパスになる。
+記事は直下に `.md` を 1 つだけ置いたディレクトリにする。URL は `/blog/` の後に `CONTENT_DIR` からのディレクトリのパスを続けたものになる。
 
 ```text
 CONTENT_DIR/
@@ -45,13 +47,13 @@ CONTENT_DIR/
 <XPost url="https://x.com/<user>/status/<id>" />
 ```
 
-- 前後は空行で区切る。ほかの HTML は出力されない
+- 前後は空行で区切る
 - 取得できないとき (削除、非公開など) は、リンクだけのカードになる
 - 取得結果は `.cache/ox-content/twitter/`、アイコンと画像は `public/ox-content/twitter/` に保存する
 
 ### リンクのカード
 
-ほかのサイトや GitHub のリンクも、同じように 1 行で書くとカードになる。ビルド時に内容を取得する。
+ほかのサイトや GitHub のリンクも同じように 1 行で書くとカードになる。ビルド時に内容を取得する。
 
 ```md
 <OgCard url="https://example.com/" />
@@ -63,9 +65,11 @@ CONTENT_DIR/
 - `GitHub repo=` は、リポジトリの説明、言語、スターとフォークの数を出す
 - `GitHub url=` は、ファイルの中身をコードとして出す。`#L10-L20` を付けると、その行だけを出す
 
+記事に書いた HTML は出力しない。出力するのは、`XPost`、`OgCard`、`GitHub` のカードだけ。
+
 ## プロジェクトの置き方
 
-プロジェクトは、`PROJECTS_DIR` の直下に 1 つずつ `.md` を置く。トップページのカードと、プロジェクトのページ (`/projects/<ファイル名>/`) になる。
+プロジェクトは `PROJECTS_DIR` の直下に 1 つずつ `.md` を置く。それぞれの `.md` がトップページのカードと、プロジェクトのページ (`/projects/<ファイル名>/`) になる。
 
 ```md
 ---
@@ -102,6 +106,6 @@ pnpm lint     # ESLint (自動で直せるものは直す)
 pnpm style    # Stylelint (自動で直せるものは直す)
 ```
 
-CI では `format:check`、`lint:check`、`style:check`、`check`、`build` を実行する。記事は `sample/posts/`、プロジェクトは `sample/projects/` のサンプルを使う。
+CI では `format:check`、`lint:check`、`style:check`、`check`、`build` を実行する。このとき、`CONTENT_DIR` には `sample/posts/`、`PROJECTS_DIR` には `sample/projects/` を使う。
 
-`sample/posts/` には、Markdown の書き方、コードブロック、画像の幅、埋め込みのカード、長いタイトル、年のディレクトリでの整理、ページ送りを確かめる記事を置いている。下書き (`draft/`) と予約公開 (`scheduled/`) の記事は、`PREVIEW=1` のときだけ表示される。埋め込みの記事は、ビルド時に X や GitHub から内容を取得する。
+`sample/posts/` には Markdown の書き方、コードブロック、画像の幅、埋め込みのカード、長いタイトル、年のディレクトリでの整理、ページ送りを確かめる記事を置いている。下書き (`draft/`) と予約公開 (`scheduled/`) の記事は、`PREVIEW=1` のときだけ表示される。埋め込みの記事はビルド時に X や GitHub から内容を取得する。

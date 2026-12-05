@@ -14,7 +14,7 @@ tags: [sample, embed]
 
 <OgCard url="https://astro.build/" />
 
-取得できないサイトは、ドメインだけのリンクになります。
+取得できないサイトはドメインだけのリンクになります。
 
 <OgCard url="https://this-domain-does-not-exist.invalid/" />
 
