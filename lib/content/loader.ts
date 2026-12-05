@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
 import GithubSlugger from 'github-slugger'
 import matter from 'gray-matter'
@@ -57,7 +57,48 @@ const toHtml = unified()
   .use(rehypeShiki, { theme: 'github-dark', transformers: [codeFrame] })
   .use(rehypeStringify)
 
-async function parsePost(file: string, now: Date): Promise<Post> {
+type Source = { slug: string; file: string; assets: Post['assets'] }
+
+// /blog/page/2/ や /blog/tags/<tag>/ と URL がぶつかるので、この名前で始まる slug は使えない
+const RESERVED = ['page', 'tags']
+
+// 記事は、直下に .md を 1 つだけ置いたディレクトリ。slug は CONTENT_DIR からのパス (例: 2026/trip)
+// 直下に .md がないディレクトリは整理用として中を探す。CONTENT_DIR の直下の .md は記事にしない
+async function findSources(root: string): Promise<Source[]> {
+  const sources: Source[] = []
+  const walk = async (dir: string) => {
+    const entries = (await readdir(dir, { withFileTypes: true })).filter((e) => !e.name.startsWith('.'))
+    if (dir !== root && entries.some((e) => e.isFile() && e.name.endsWith('.md'))) {
+      sources.push(await readBundle(root, dir))
+      return
+    }
+    // .md を置き忘れたディレクトリの画像などを、黙って捨てないようにする
+    const stray = entries.find((e) => e.isFile() && !(dir === root && e.name.endsWith('.md')))
+    if (stray) throw new Error(`${dir}: 記事の .md がないディレクトリに ${stray.name} がある`)
+    for (const e of entries) if (e.isDirectory()) await walk(join(dir, e.name))
+  }
+  await walk(root)
+  return sources
+}
+
+async function readBundle(root: string, dir: string): Promise<Source> {
+  const slug = relative(root, dir).split(sep).join('/')
+  if (RESERVED.includes(slug.split('/')[0])) throw new Error(`${dir}: ${RESERVED.join(' / ')} で始まる slug は使えない`)
+  const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
+    .filter((e) => e.isFile() && !e.name.startsWith('.'))
+    .map((e) => join(e.parentPath, e.name))
+  const mds = files.filter((f) => f.endsWith('.md'))
+  // 中に別の .md があると、整理用のつもりのディレクトリが記事として扱われ、下の記事が画像などとして公開されてしまう
+  if (mds.length !== 1)
+    throw new Error(`${dir}: 記事のディレクトリには .md を 1 つだけ置いてください (${mds.length} 個ある)`)
+  return {
+    slug,
+    file: mds[0],
+    assets: files.filter((f) => f !== mds[0]).map((f) => ({ path: relative(dir, f).split(sep).join('/'), source: f })),
+  }
+}
+
+async function parsePost({ slug, file, assets }: Source, now: Date): Promise<Post> {
   const { data, content } = matter(await readFile(file, 'utf8'))
   if (typeof data.title !== 'string') throw new Error(`${file}: title がない`)
   const publishedAt = new Date(data.published_at)
@@ -80,7 +121,7 @@ async function parsePost(file: string, now: Date): Promise<Post> {
 
   const firstParagraph = tree.children.find((n) => n.type === 'paragraph')
   return {
-    slug: basename(file, '.md'),
+    slug,
     title: data.title,
     publishedAt: publishedAt.toISOString(),
     draft: data.draft === true,
@@ -90,12 +131,12 @@ async function parsePost(file: string, now: Date): Promise<Post> {
     excerpt: firstParagraph ? toString(firstParagraph).slice(0, 120) : '',
     toc,
     html: toHtml.stringify(await toHtml.run(tree)),
+    assets,
   }
 }
 
 export async function loadPosts({ dir, now = new Date(), includeUnpublished = false }: LoadOptions): Promise<Post[]> {
-  const files = (await readdir(dir)).filter((f) => f.endsWith('.md'))
-  const posts = await Promise.all(files.map((f) => parsePost(join(dir, f), now)))
+  const posts = await Promise.all((await findSources(dir)).map((s) => parsePost(s, now)))
   return posts
     .filter((p) => includeUnpublished || (!p.draft && !p.scheduled))
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
