@@ -83,3 +83,5 @@ pnpm style    # Stylelint (自動で直せるものは直す)
 ```
 
 CI では `format:check`、`lint:check`、`style:check`、`check`、`build` を実行する。記事は `sample/posts/` のサンプル記事を使う。
+
+`sample/posts/` には、Markdown の書き方、コードブロック、画像の幅、埋め込みのカード、長いタイトル、年のディレクトリでの整理、ページ送りを確かめる記事を置いている。下書き (`draft/`) と予約公開 (`scheduled/`) の記事は、`PREVIEW=1` のときだけ表示される。埋め込みの記事は、ビルド時に X や GitHub から内容を取得する。
