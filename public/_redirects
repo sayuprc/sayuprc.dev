@@ -1,4 +1,0 @@
-# Astro の redirects は、リダイレクト先へ飛ぶ HTML を出すだけで、開いた瞬間に白い画面が一瞬見える。
-# Cloudflare はこのファイルの転送を HTML より先に行うので、ブラウザは最初から /blog/ を開く。
-# astro.config.mjs の redirects と同じ転送を書く。トップページを作り込むまでの一時的な転送なので 302 にする
-/ /blog/ 302

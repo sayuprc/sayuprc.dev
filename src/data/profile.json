@@ -1,50 +1,40 @@
 {
   "name": "sayuprc",
   "role": "Software Engineer",
-  "specialty": "[専門領域：例 Web・バックエンド]",
-  "intro": "[一文の自己紹介。何を作っていて、何に興味があるかを書きます。]",
+  "specialty": "Web Application",
+  "intro": "Web アプリケーションエンジニア。アプリケーションのアーキテクチャと静的解析に興味があり、その周りのライブラリやツールを作っています。",
   "about": [
-    "[経歴や現在の仕事について 2〜3 文。どんなチームで、どんな課題に取り組んでいるか。]",
-    "[仕事以外で興味があること、大事にしている考え方など。]"
+    "PHP を中心に、結果型や日付型のライブラリ、アーキテクチャの雛形を生成する CLI などを作っています。ヰ世界情緒の情報をまとめるファンサイト「ヰ世界観測所」を開発・運営しています。"
   ],
   "facts": [
-    { "label": "location", "value": "[拠点]" },
-    { "label": "current", "value": "[所属・役割]" },
-    { "label": "focus", "value": "[注力テーマ]" }
+    { "label": "location", "value": "Japan" },
+    { "label": "focus", "value": "アーキテクチャ / 静的解析" }
   ],
   "stack": [
-    { "label": "languages", "items": ["[TypeScript]", "[Go]", "[Python]", "[言語]"] },
-    { "label": "frameworks", "items": ["[React]", "[Next.js]", "[フレームワーク]"] },
-    { "label": "infra & tools", "items": ["[AWS]", "[Docker]", "[GitHub Actions]", "[ツール]"] }
-  ],
-  "projects": [
     {
-      "kind": "oss",
-      "title": "[プロジェクト名 1]",
-      "desc": "[何を解決するものか、1〜2 文で。]",
-      "tech": "[使用技術]",
-      "url": "#"
+      "label": "languages",
+      "items": [
+        { "name": "PHP", "icon": "php" },
+        { "name": "TypeScript", "icon": "typescript" }
+      ]
     },
     {
-      "kind": "product",
-      "title": "[プロジェクト名 2]",
-      "desc": "[何を解決するものか、1〜2 文で。]",
-      "tech": "[使用技術]",
-      "url": "#"
+      "label": "frameworks",
+      "items": [
+        { "name": "Laravel", "icon": "laravel" },
+        { "name": "Astro", "icon": "astro" },
+        { "name": "SolidJS", "icon": "solid" }
+      ]
     },
     {
-      "kind": "side project",
-      "title": "[プロジェクト名 3]",
-      "desc": "[何を解決するものか、1〜2 文で。]",
-      "tech": "[使用技術]",
-      "url": "#"
+      "label": "infra & tools",
+      "items": [
+        { "name": "Cloudflare Workers", "icon": "cloudflareworkers" },
+        { "name": "Google Cloud", "icon": "googlecloud" },
+        { "name": "Docker", "icon": "docker" },
+        { "name": "TypeSpec" },
+        { "name": "GitHub Actions", "icon": "githubactions" }
+      ]
     }
-  ],
-  "contact": {
-    "lead": "[お仕事の相談・登壇依頼など、受け付けている内容を一文で。]",
-    "links": [
-      { "label": "github", "text": "@sayuprc", "href": "https://github.com/sayuprc" },
-      { "label": "twitter", "text": "@sayuprc", "href": "https://twitter.com/sayuprc" }
-    ]
-  }
+  ]
 }

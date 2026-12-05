@@ -1,0 +1,26 @@
+---
+import ProjectCards from '../../components/ProjectCards.astro'
+import Base from '../../layouts/Base.astro'
+import { getProjects } from '../../lib/projects.ts'
+
+const projects = await getProjects()
+---
+
+<Base title="projects" current="projects">
+  <main>
+    <section class="container page-head">
+      <a href="/" class="back">
+        <span class="accent">$</span>&nbsp;cd ..
+      </a>
+      <h1 class="command">
+        <span class="accent" aria-hidden="true">
+          $
+        </span>{' '}
+        ls ./projects
+      </h1>
+    </section>
+    <section class="container project-index">
+      <ProjectCards projects={projects} />
+    </section>
+  </main>
+</Base>
