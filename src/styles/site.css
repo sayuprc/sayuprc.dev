@@ -774,6 +774,17 @@ a:hover {
   color: var(--accent);
 }
 
+/* 本文に紛れてリンクだと分からないので、下線を付ける。見出しのリンクは上で除く */
+.prose :not(:is(h1, h2, h3, h4, h5, h6)) > a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* 白は本文の色と明るさがほとんど変わらず、ホバーしているか分かりにくいので、薄くする */
+.prose :not(:is(h1, h2, h3, h4, h5, h6)) > a:hover {
+  color: var(--muted);
+}
+
 .prose :not(pre) > code {
   padding: 2px 6px;
   font-family: var(--mono);
