@@ -77,7 +77,9 @@ const jsonLd = JSON.stringify({
     </article>
     {post.toc.length > 0 && (
       <aside aria-label="目次" class="toc">
-        <p>// contents</p>
+        <p>
+          <span class="accent">$</span>&nbsp;grep '^#' article.md
+        </p>
         <ol>
           {post.toc.map((h) => (
             <li style={`margin-left: ${(h.depth - minDepth) * 2}ch`}>
