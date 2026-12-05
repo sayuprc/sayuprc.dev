@@ -1,0 +1,56 @@
+---
+import '@ox-content/vite-plugin/styles/github.css'
+import '@ox-content/vite-plugin/styles/ogp.css'
+import '@ox-content/vite-plugin/styles/social.css'
+import '@ox-content/vite-plugin/styles/twitter-full.css'
+import type { GetStaticPaths } from 'astro'
+import Base from '../../layouts/Base.astro'
+import { getProjects } from '../../lib/projects.ts'
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects()
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }))
+}) satisfies GetStaticPaths
+
+const { project } = Astro.props
+---
+
+<Base title={project.title} description={project.description} current="projects">
+  <main class="container post-layout">
+    <article>
+      <header class="post-header">
+        <a href="/projects/" class="back">
+          <span class="accent">$</span>&nbsp;cd ../projects
+        </a>
+        <div class="meta">
+          <span>{project.kind}</span>
+          {project.tech.length > 0 && (
+            <>
+              <span aria-hidden="true" class="faint">
+                ·
+              </span>
+              <span class="accent">{project.tech.join(' / ')}</span>
+            </>
+          )}
+        </div>
+        <h1>{project.title}</h1>
+        <p class="lead">{project.description}</p>
+        {project.url && (
+          <a href={project.url} target="_blank" rel="noopener noreferrer" class="btn btn-ghost project-link">
+            {new URL(project.url).host} ↗
+          </a>
+        )}
+      </header>
+      <div class="post-body">
+        <div class="rule"></div>
+        <div class="prose" set:html={project.html} />
+      </div>
+    </article>
+  </main>
+</Base>
+<script>
+  import { initTweetCards } from '@ox-content/vite-plugin/twitter/client'
+
+  // X のポストのカードの「リンクをコピー」を動かす
+  initTweetCards()
+</script>

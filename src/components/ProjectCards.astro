@@ -1,0 +1,35 @@
+---
+import type { Project } from '../../lib/content/project.ts'
+
+interface Props {
+  projects: Project[]
+}
+const { projects } = Astro.props
+---
+
+<div class="projects">
+  {projects.map((p) => (
+    <a href={`/projects/${p.slug}/`} class="project">
+      <div class="project-head">
+        <span class="kind">{p.kind}</span>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 17 17 7" />
+          <path d="M8 7h9v9" />
+        </svg>
+      </div>
+      <h3>{p.title}</h3>
+      <p class="desc">{p.description}</p>
+      {p.tech.length > 0 && <p class="tech">{p.tech.join(' / ')}</p>}
+    </a>
+  ))}
+</div>

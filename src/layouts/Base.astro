@@ -11,7 +11,7 @@ import '../styles/site.css'
 interface Props {
   title?: string
   description?: string
-  current: 'home' | 'blog'
+  current: 'home' | 'blog' | 'projects'
   // OGP 画像のパス。SNS などはこれを絶対 URL で読むので、SITE_URL を前に付けて出す
   ogImage?: string
   ogType?: 'website' | 'article'
@@ -19,6 +19,8 @@ interface Props {
 const { title, description, current, ogImage, ogType = 'website' } = Astro.props
 const pageTitle = title ? `${title} - ${SITE_NAME}` : SITE_NAME
 const url = new URL(Astro.url.pathname, Astro.site)
+// トップページ以外からは、トップページの各セクションへ飛ばす
+const home = current === 'home' ? '' : '/'
 ---
 
 <html lang="ja" data-theme="dark">
@@ -49,6 +51,11 @@ const url = new URL(Astro.url.pathname, Astro.site)
           {SITE_NAME}
         </a>
         <nav aria-label="メインメニュー" class="nav">
+          <a href={`${home}#top`}>about</a>
+          <a href={`${home}#skills`}>skills</a>
+          <a href="/projects/" aria-current={current === 'projects' ? 'page' : undefined}>
+            projects
+          </a>
           <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>
             blog
           </a>

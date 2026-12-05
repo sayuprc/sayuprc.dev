@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets'
+import { formatDate } from '../../lib/content/post.ts'
+import avatar from '../assets/avatar.jpg'
+import ProjectCards from '../components/ProjectCards.astro'
+import profile from '../data/profile.json'
+import Base from '../layouts/Base.astro'
+import { iconPath } from '../lib/icons.ts'
+import { getPosts } from '../lib/posts.ts'
+import { getProjects } from '../lib/projects.ts'
+
+const recent = (await getPosts()).slice(0, 3)
+const projects = await getProjects()
+const links = [
+  { label: 'GitHub', href: 'https://github.com/sayuprc', icon: iconPath('github') },
+  { label: 'X', href: 'https://x.com/sayuprc', icon: iconPath('x') },
+  { label: 'Zenn', href: 'https://zenn.dev/sayu', icon: iconPath('zenn') },
+  { label: 'Qiita', href: 'https://qiita.com/sayuprc', icon: iconPath('qiita') },
+]
+---
+
+<Base current="home" description={profile.intro}>
+  <main>
+    <section id="top" class="container hero">
+      <p class="command">
+        <span class="accent" aria-hidden="true">
+          $
+        </span>{' '}
+        whoami
+      </p>
+      <div class="hero-name">
+        <Image
+          src={avatar}
+          alt={`${profile.name} のアイコン`}
+          width={112}
+          height={112}
+          densities={[1, 2]}
+          loading="eager"
+          class="avatar"
+        />
+        <h1>{profile.name}</h1>
+      </div>
+      <p class="role">
+        {profile.role} <span class="faint">/</span> {profile.specialty}
+      </p>
+      <div class="about">
+        {profile.about.map((t) => (
+          <p>{t}</p>
+        ))}
+      </div>
+      <dl class="facts">
+        {profile.facts.map((f) => (
+          <div class="card">
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="actions">
+        {links.map((l) => (
+          <a
+            href={l.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={l.label}
+            class="btn btn-ghost btn-icon"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={l.icon} />
+            </svg>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section id="skills" class="section">
+      <div class="container stack-col">
+        <h2 class="command">
+          <span class="accent" aria-hidden="true">
+            $
+          </span>{' '}
+          cat skills
+        </h2>
+        <div class="skills">
+          {profile.stack.map((g) => (
+            <div class="tag-group">
+              <p># {g.label}</p>
+              <ul class="tags">
+                {g.items.map((t) => (
+                  <li class="tag">
+                    {t.icon && (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d={iconPath(t.icon)} />
+                      </svg>
+                    )}
+                    {t.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {projects.length > 0 && (
+      <section id="projects" class="section">
+        <div class="container stack-col">
+          <div class="row-between">
+            <h2 class="command">
+              <span class="accent" aria-hidden="true">
+                $
+              </span>{' '}
+              ls ./projects | head -3
+            </h2>
+            <a href="/projects/" class="mono all-posts">
+              all projects →
+            </a>
+          </div>
+          <ProjectCards projects={projects.slice(0, 3)} />
+        </div>
+      </section>
+    )}
+
+    <section id="blog" class="section">
+      <div class="container stack-col posts-col">
+        <div class="row-between">
+          <h2 class="command">
+            <span class="accent" aria-hidden="true">
+              $
+            </span>{' '}
+            ls ./blog | head -3
+          </h2>
+          <a href="/blog/" class="mono all-posts">
+            all posts →
+          </a>
+        </div>
+        <ul class="post-rows">
+          {recent.map((p) => (
+            <li>
+              <a href={`/blog/${p.slug}/`}>
+                <span class="date">{`-rw-r--r--  ${formatDate(p.publishedAt)}`}</span>
+                <span class="title">{p.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+</Base>

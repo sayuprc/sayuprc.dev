@@ -1,12 +1,13 @@
 # sayuprc.dev
 
-sayuprc の個人サイトのエンジン。記事を受け取り、Astro で静的なサイトとして `dist/` に出力する。
+sayuprc の個人サイトのエンジン。記事とプロジェクトを受け取り、Astro で静的なサイトとして `dist/` に出力する。
 
-| 入力          | 説明                                           |
-| ------------- | ---------------------------------------------- |
-| `SITE_URL`    | サイトの URL。Astro の `site` に渡す           |
-| `CONTENT_DIR` | 記事 (Markdown) の配置場所                     |
-| `PREVIEW`     | `1` にすると、下書きと予約公開の記事も出力する |
+| 入力           | 説明                                                                           |
+| -------------- | ------------------------------------------------------------------------------ |
+| `SITE_URL`     | サイトの URL。Astro の `site` に渡す                                           |
+| `CONTENT_DIR`  | 記事 (Markdown) の配置場所                                                     |
+| `PROJECTS_DIR` | プロジェクト (Markdown) の配置場所。なければトップページに projects を出さない |
+| `PREVIEW`      | `1` にすると、下書きと予約公開の記事も出力する                                 |
 
 ## 記事の置き方
 
@@ -62,13 +63,32 @@ CONTENT_DIR/
 - `GitHub repo=` は、リポジトリの説明、言語、スターとフォークの数を出す
 - `GitHub url=` は、ファイルの中身をコードとして出す。`#L10-L20` を付けると、その行だけを出す
 
+## プロジェクトの置き方
+
+プロジェクトは、`PROJECTS_DIR` の直下に 1 つずつ `.md` を置く。トップページのカードと、プロジェクトのページ (`/projects/<ファイル名>/`) になる。
+
+```md
+---
+title: arch-scaffy
+kind: oss # カードの左上に出す種類
+description: PHP の雛形を生成する CLI。 # カードに出す短い説明
+tech: [PHP] # 省略できる
+url: https://github.com/... # リポジトリやサイト。省略できる
+order: 1 # 小さいほど前に並ぶ
+---
+
+プロジェクトのページに出す本文。コードブロックや埋め込みのカードは、記事と同じように書ける。
+```
+
+- `.md` 以外のファイルやディレクトリを置くと、ビルドを止める。画像は置けない
+
 ## 手元で動かす
 
 ```sh
 mise install
 pnpm install
 lefthook install   # コミット前に format / lint / style を確かめる
-cp .env.example .env   # SITE_URL と CONTENT_DIR を書く
+cp .env.example .env   # SITE_URL、CONTENT_DIR、PROJECTS_DIR を書く
 pnpm dev
 ```
 
@@ -82,6 +102,6 @@ pnpm lint     # ESLint (自動で直せるものは直す)
 pnpm style    # Stylelint (自動で直せるものは直す)
 ```
 
-CI では `format:check`、`lint:check`、`style:check`、`check`、`build` を実行する。記事は `sample/posts/` のサンプル記事を使う。
+CI では `format:check`、`lint:check`、`style:check`、`check`、`build` を実行する。記事は `sample/posts/`、プロジェクトは `sample/projects/` のサンプルを使う。
 
 `sample/posts/` には、Markdown の書き方、コードブロック、画像の幅、埋め込みのカード、長いタイトル、年のディレクトリでの整理、ページ送りを確かめる記事を置いている。下書き (`draft/`) と予約公開 (`scheduled/`) の記事は、`PREVIEW=1` のときだけ表示される。埋め込みの記事は、ビルド時に X や GitHub から内容を取得する。

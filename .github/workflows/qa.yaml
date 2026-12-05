@@ -18,6 +18,7 @@ concurrency:
 env:
   SITE_URL: http://localhost:4321
   CONTENT_DIR: sample/posts
+  PROJECTS_DIR: sample/projects
 
 jobs:
   format:
