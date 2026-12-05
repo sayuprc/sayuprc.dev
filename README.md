@@ -13,8 +13,19 @@ sayuprc の個人サイトのエンジン。記事を受け取り、Astro で静
 ```sh
 mise install
 pnpm install
+lefthook install   # コミット前に format / lint / style を確かめる
 cp .env.example .env   # SITE_URL と CONTENT_DIR を書く
 pnpm dev
 ```
 
 `.env` で `PREVIEW=1` にすると、下書きと予約公開の記事も表示する。
+
+## lint と format
+
+```sh
+pnpm format   # Prettier で整形する
+pnpm lint     # ESLint (自動で直せるものは直す)
+pnpm style    # Stylelint (自動で直せるものは直す)
+```
+
+CI では `format:check`、`lint:check`、`style:check`、`check`、`build` を実行する。記事は `sample/posts/` のサンプル記事を使う。

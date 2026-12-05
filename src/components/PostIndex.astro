@@ -12,10 +12,15 @@ interface Props {
 const { posts, tags = posts, tag } = Astro.props
 const visible = tag ? posts.filter((p) => p.tags.includes(tag)) : posts
 ---
+
 <nav aria-label="タグで絞り込む" class="filters">
-  <a href="/blog/" class="chip" aria-current={tag === null ? 'page' : undefined}>all</a>
+  <a href="/blog/" class="chip" aria-current={tag === null ? 'page' : undefined}>
+    all
+  </a>
   {allTags(tags).map((t) => (
-    <a href={`/blog/tags/${t}/`} class="chip" aria-current={tag === t ? 'page' : undefined}>#{t}</a>
+    <a href={`/blog/tags/${t}/`} class="chip" aria-current={tag === t ? 'page' : undefined}>
+      #{t}
+    </a>
   ))}
 </nav>
 <ul class="post-list">
@@ -24,10 +29,16 @@ const visible = tag ? posts.filter((p) => p.tags.includes(tag)) : posts
       <a href={`/blog/${p.slug}/`}>
         <div class="meta">
           <time datetime={p.publishedAt}>{formatDate(p.publishedAt)}</time>
-          <span aria-hidden="true" class="faint">·</span>
+          <span aria-hidden="true" class="faint">
+            ·
+          </span>
           <span>{p.readMinutes} min</span>
-          <span aria-hidden="true" class="faint">·</span>
-          {p.tags.map((t) => <span class="accent">#{t}</span>)}
+          <span aria-hidden="true" class="faint">
+            ·
+          </span>
+          {p.tags.map((t) => (
+            <span class="accent">#{t}</span>
+          ))}
           {p.draft && <span class="badge">draft</span>}
           {p.scheduled && <span class="badge">scheduled</span>}
         </div>

@@ -1,9 +1,9 @@
 import { resolve } from 'node:path'
-import { defineCollection } from 'astro:content'
 import { z } from 'astro/zod'
+import { defineCollection } from 'astro:content'
 import { loadEnv } from 'vite'
-import type { Post } from '../lib/content/post.ts'
 import { loadPosts } from '../lib/content/loader.ts'
+import type { Post } from '../lib/content/post.ts'
 
 // コンテンツの設定は Node で動くので、.env は自分で読む
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '')

@@ -1,15 +1,15 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import matter from 'gray-matter'
-import { unified } from 'unified'
-import remarkParse from 'remark-parse'
-import remarkGfm from 'remark-gfm'
-import remarkRehype from 'remark-rehype'
 import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
-import rehypeStringify from 'rehype-stringify'
 import GithubSlugger from 'github-slugger'
-import { toString } from 'mdast-util-to-string'
+import matter from 'gray-matter'
 import type { Root } from 'mdast'
+import { toString } from 'mdast-util-to-string'
+import rehypeStringify from 'rehype-stringify'
+import remarkGfm from 'remark-gfm'
+import remarkParse from 'remark-parse'
+import remarkRehype from 'remark-rehype'
+import { unified } from 'unified'
 import type { Post } from './post.ts'
 
 export type LoadOptions = {
@@ -25,9 +25,29 @@ type ShikiTransformer = NonNullable<RehypeShikiOptions['transformers']>[number]
 const codeFrame: ShikiTransformer = {
   root(root) {
     const title = this.options.meta?.__raw?.match(/title="([^"]+)"/)?.[1] ?? ''
-    const span = (text: string) => ({ type: 'element' as const, tagName: 'span', properties: {}, children: [{ type: 'text' as const, value: text }] })
-    const caption = { type: 'element' as const, tagName: 'figcaption', properties: {}, children: [span(title), span(this.options.lang)] }
-    return { type: 'root', children: [{ type: 'element', tagName: 'figure', properties: { class: 'code' }, children: [caption, ...root.children.filter((n) => n.type === 'element')] }] }
+    const span = (text: string) => ({
+      type: 'element' as const,
+      tagName: 'span',
+      properties: {},
+      children: [{ type: 'text' as const, value: text }],
+    })
+    const caption = {
+      type: 'element' as const,
+      tagName: 'figcaption',
+      properties: {},
+      children: [span(title), span(this.options.lang)],
+    }
+    return {
+      type: 'root',
+      children: [
+        {
+          type: 'element',
+          tagName: 'figure',
+          properties: { class: 'code' },
+          children: [caption, ...root.children.filter((n) => n.type === 'element')],
+        },
+      ],
+    }
   },
 }
 
