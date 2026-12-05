@@ -7,6 +7,7 @@ import type { GetStaticPaths } from 'astro'
 import { formatDate } from '../../../lib/content/post.ts'
 import Base from '../../layouts/Base.astro'
 import { getPosts } from '../../lib/posts.ts'
+import { AUTHOR } from '../../lib/site.ts'
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts()
@@ -19,9 +20,21 @@ export const getStaticPaths = (async () => {
 const { post, newer, older } = Astro.props
 // 記事が h3 から始まっても目次の左端をそろえるため、最も浅い見出しを基準に字下げする
 const minDepth = Math.min(...post.toc.map((h) => h.depth))
+// 検索エンジンに記事の公開日や著者を伝える。タイトルに </script> があっても script を抜けないよう、< をエスケープする
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  'headline': post.title,
+  'description': post.excerpt,
+  'datePublished': post.publishedAt,
+  'image': new URL(`/ogp/${post.slug}.png`, Astro.site),
+  'url': new URL(Astro.url.pathname, Astro.site),
+  'author': { '@type': 'Person', 'name': AUTHOR, 'url': Astro.site },
+}).replaceAll('<', '\\u003c')
 ---
 
 <Base title={post.title} description={post.excerpt} current="blog" ogImage={`/ogp/${post.slug}.png`} ogType="article">
+  <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
   <main class="container post-layout">
     <article>
       <a href="/blog/" class="back">

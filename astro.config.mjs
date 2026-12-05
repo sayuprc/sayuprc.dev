@@ -1,5 +1,6 @@
 // @ts-check
 import process from 'node:process'
+import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 import { loadEnv } from 'vite'
 
@@ -9,6 +10,7 @@ if (!env.SITE_URL) throw new Error('SITE_URL にサイトの URL を指定して
 
 export default defineConfig({
   site: env.SITE_URL,
+  integrations: [sitemap()],
   // トップページを作り込むまではブログだけ公開する
   redirects: { '/': '/blog/' },
 })
