@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="404" current="home">
+  <main class="not-found">
+    <div class="log">
+      <p>
+        <span class="accent">$</span> cd <span data-path>./this-page</span>
+      </p>
+      <p class="error">
+        cd: no such file or directory: <span data-path>./this-page</span>
+      </p>
+    </div>
+    <h1>404</h1>
+    <div class="message">
+      <p class="title">ページが見つかりませんでした</p>
+      <p class="muted">URL が間違っているか、ページが移動・削除された可能性があります。</p>
+    </div>
+    <div class="actions">
+      <a href="/" class="btn btn-accent">
+        <span class="accent">$</span>cd ~
+      </a>
+      <a href="/blog/" class="btn btn-ghost">
+        <span class="accent">$</span>cd ~/blog
+      </a>
+    </div>
+  </main>
+</Base>
+<script>
+  // 404 は 1 つの静的なページを返すので、開こうとしたパスはブラウザで埋める
+  const decode = (path: string) => {
+    // %E0 のように壊れた URL は戻せないので、そのまま出す
+    try {
+      return decodeURIComponent(path)
+    } catch {
+      return path
+    }
+  }
+  const path = `.${decode(location.pathname)}`
+  document.querySelectorAll('[data-path]').forEach((el) => (el.textContent = path))
+</script>

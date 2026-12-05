@@ -1,0 +1,87 @@
+# sayuprc.dev
+
+sayuprc の個人サイトのエンジン。記事を受け取り、Astro で静的なサイトとして `dist/` に出力する。
+
+| 入力          | 説明                                           |
+| ------------- | ---------------------------------------------- |
+| `SITE_URL`    | サイトの URL。Astro の `site` に渡す           |
+| `CONTENT_DIR` | 記事 (Markdown) の配置場所                     |
+| `PREVIEW`     | `1` にすると、下書きと予約公開の記事も出力する |
+
+## 記事の置き方
+
+記事は、直下に `.md` を 1 つだけ置いたディレクトリにする。URL はそのディレクトリのパスになる。
+
+```text
+CONTENT_DIR/
+├── hello/
+│   └── article.md      # /blog/hello/。.md の名前は自由
+└── 2026/               # .md がないディレクトリは整理用
+    └── trip/
+        ├── article.md  # /blog/2026/trip/
+        └── photo.png   # /blog/2026/trip/photo.png。記事からは ![](./photo.png) で参照する
+```
+
+- `CONTENT_DIR` の直下に置いた `.md` は記事にしない
+- 次の場合はビルドを止める
+  - 記事のディレクトリの中に、別の `.md` がある
+  - 整理用のディレクトリに、ファイルが直接置いてある
+  - パスが `page/` か `tags/` で始まる (一覧のページ送りやタグ別の一覧と URL がぶつかる)
+
+### 画像の表示幅
+
+画像は本文の幅に収まるように縮めて表示する。表示幅を指定するときは、画像の直後に `{width=<px>}` を書く。本文より広い幅を指定しても、本文の幅に収まる。
+
+```md
+![猫](./cat.jpg){width=400}
+```
+
+### X のポストの埋め込み
+
+[Ox Content](https://github.com/ubugeeei-prod/ox-content) の書き方で、1 行にポストの URL を書く。ビルド時にポストの本文、投稿者、画像、いいね数などを取得して、カードにする。
+
+```md
+<XPost url="https://x.com/<user>/status/<id>" />
+```
+
+- 前後は空行で区切る。ほかの HTML は出力されない
+- 取得できないとき (削除、非公開など) は、リンクだけのカードになる
+- 取得結果は `.cache/ox-content/twitter/`、アイコンと画像は `public/ox-content/twitter/` に保存する
+
+### リンクのカード
+
+ほかのサイトや GitHub のリンクも、同じように 1 行で書くとカードになる。ビルド時に内容を取得する。
+
+```md
+<OgCard url="https://example.com/" />
+<GitHub repo="<owner>/<name>" />
+<GitHub url="https://github.com/<owner>/<name>/blob/<ref>/<path>" />
+```
+
+- `OgCard` は、そのサイトの OGP のタイトル、説明、画像を出す。画像はそのサイトから読み込む。取得できないときは、ドメインだけのリンクになる
+- `GitHub repo=` は、リポジトリの説明、言語、スターとフォークの数を出す
+- `GitHub url=` は、ファイルの中身をコードとして出す。`#L10-L20` を付けると、その行だけを出す
+
+## 手元で動かす
+
+```sh
+mise install
+pnpm install
+lefthook install   # コミット前に format / lint / style を確かめる
+cp .env.example .env   # SITE_URL と CONTENT_DIR を書く
+pnpm dev
+```
+
+`.env` で `PREVIEW=1` にすると、下書きと予約公開の記事も表示する。
+
+## lint と format
+
+```sh
+pnpm format   # Prettier で整形する
+pnpm lint     # ESLint (自動で直せるものは直す)
+pnpm style    # Stylelint (自動で直せるものは直す)
+```
+
+CI では `format:check`、`lint:check`、`style:check`、`check`、`build` を実行する。記事は `sample/posts/` のサンプル記事を使う。
+
+`sample/posts/` には、Markdown の書き方、コードブロック、画像の幅、埋め込みのカード、長いタイトル、年のディレクトリでの整理、ページ送りを確かめる記事を置いている。下書き (`draft/`) と予約公開 (`scheduled/`) の記事は、`PREVIEW=1` のときだけ表示される。埋め込みの記事は、ビルド時に X や GitHub から内容を取得する。

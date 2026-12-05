@@ -1,0 +1,43 @@
+---
+import type { GetStaticPaths } from 'astro'
+import PostIndex from '../../components/PostIndex.astro'
+import Base from '../../layouts/Base.astro'
+import { getPosts } from '../../lib/posts.ts'
+
+const pageUrl = (n: number) => (n === 1 ? '/blog/' : `/blog/page/${n}/`)
+
+export const getStaticPaths = (async () => {
+  const PER_PAGE = 10
+  const posts = await getPosts()
+  const total = Math.max(1, Math.ceil(posts.length / PER_PAGE))
+  return Array.from({ length: total }, (_, i) => ({
+    params: { page: i === 0 ? undefined : `page/${i + 1}` },
+    props: { posts: posts.slice(i * PER_PAGE, (i + 1) * PER_PAGE), allPosts: posts, current: i + 1, total },
+  }))
+}) satisfies GetStaticPaths
+
+const { posts, allPosts, current, total } = Astro.props
+---
+
+<Base title="blog" current="blog">
+  <main>
+    <section class="container narrow page-head">
+      <p class="prompt">
+        <span class="accent">$</span> ls ./blog
+      </p>
+      <h1>blog</h1>
+    </section>
+    <section class="container narrow blog-body">
+      <PostIndex posts={posts} tags={allPosts} tag={null} />
+      {total > 1 && (
+        <nav aria-label="ページ送り" class="paging">
+          {current > 1 ? <a href={pageUrl(current - 1)}>← newer</a> : <span class="faint">← newer</span>}
+          <span class="muted">
+            page {current} / {total}
+          </span>
+          {current < total ? <a href={pageUrl(current + 1)}>older →</a> : <span class="faint">older →</span>}
+        </nav>
+      )}
+    </section>
+  </main>
+</Base>

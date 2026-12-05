@@ -1,0 +1,65 @@
+---
+import { AUTHOR, SITE_NAME } from '../lib/site.ts'
+// Google Fonts から読み込むと、CSS の @import、Google の CSS、フォントのファイルを順に待つことになるので、
+// 自分のサイトから配信する。日本語は、太さごとのファイルより CSS が小さい variable 版を使う
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import '@fontsource/ibm-plex-mono/700.css'
+import '@fontsource-variable/noto-sans-jp'
+import '../styles/site.css'
+
+interface Props {
+  title?: string
+  description?: string
+  current: 'home' | 'blog'
+  // OGP 画像のパス。SNS などはこれを絶対 URL で読むので、SITE_URL を前に付けて出す
+  ogImage?: string
+  ogType?: 'website' | 'article'
+}
+const { title, description, current, ogImage, ogType = 'website' } = Astro.props
+const pageTitle = title ? `${title} - ${SITE_NAME}` : SITE_NAME
+const url = new URL(Astro.url.pathname, Astro.site)
+---
+
+<html lang="ja" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{pageTitle}</title>
+    <link rel="canonical" href={url} />
+    {description && <meta name="description" content={description} />}
+    <meta property="og:title" content={pageTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site)} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="logo">
+          <span class="accent">~</span>
+          {SITE_NAME}
+        </a>
+        <nav aria-label="メインメニュー" class="nav">
+          <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>
+            blog
+          </a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer class="site-footer">
+      <div class="container">
+        <span>© 2026 {AUTHOR}</span>
+      </div>
+    </footer>
+  </body>
+</html>

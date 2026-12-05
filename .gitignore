@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+# Ox Content が取得した X のポストのキャッシュと画像
+.cache/
+public/ox-content/

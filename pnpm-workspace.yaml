@@ -1,0 +1,14 @@
+saveExact: true
+# 公開から 7 日 (分単位) 経っていないものは入れない
+minimumReleaseAge: 10080
+allowBuilds:
+  # Ox Content の依存。X の埋め込みでは使わないので、Chrome をダウンロードさせない
+  puppeteer: false
+  sharp: false
+overrides:
+  cross-spawn@>=7.0.0 <7.1.1: 7.1.1
+  fflate@>=0.7.0 <0.7.5: 0.7.5
+  minimatch@>=11.0.6 <=11.0.9: 11.0.10
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.1
+  - minimatch@11.0.10

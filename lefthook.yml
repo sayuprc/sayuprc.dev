@@ -1,0 +1,19 @@
+# Lefthook pre-commit hooks
+# https://github.com/evilmartians/lefthook
+
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: '**/*.{js,mjs,ts,astro,css,json,md,yaml,yml}'
+      run: pnpm exec prettier --check {staged_files}
+
+    lint:
+      glob: '**/*.{js,mjs,ts,astro}'
+      run: pnpm exec eslint {staged_files}
+
+    style:
+      glob: '**/*.{css,astro}'
+      run: pnpm exec stylelint {staged_files}
