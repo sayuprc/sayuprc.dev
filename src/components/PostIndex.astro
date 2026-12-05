@@ -28,6 +28,7 @@ const visible = tag ? posts.filter((p) => p.tags.includes(tag)) : posts
     <li>
       <a href={`/blog/${p.slug}/`}>
         <div class="meta">
+          <span aria-hidden="true">-rw-r--r--</span>
           <time datetime={p.publishedAt}>{formatDate(p.publishedAt)}</time>
           <span aria-hidden="true" class="faint">
             ·

@@ -21,7 +21,7 @@ const minDepth = Math.min(...post.toc.map((h) => h.depth))
   <main class="container post-layout">
     <article>
       <a href="/blog/" class="back">
-        ← blog
+        <span class="accent">$</span>&nbsp;cd ../blog
       </a>
       <div class="meta">
         <time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
