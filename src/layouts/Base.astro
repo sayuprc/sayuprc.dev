@@ -36,7 +36,8 @@ const pageTitle = title ? `${title} - ${SITE_NAME}` : SITE_NAME
     <header class="site-header">
       <div class="container">
         <a href="/" class="logo">
-          <span class="accent">~/</span>sayuprc
+          <span class="accent">~/</span>
+          {SITE_NAME}
         </a>
         <nav aria-label="メインメニュー" class="nav">
           <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>
