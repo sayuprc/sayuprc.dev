@@ -841,3 +841,83 @@ a:hover {
   color: var(--accent);
   content: 'note: ';
 }
+
+/* X のポストのカード (lib/content/tweet.ts) */
+.prose .tweet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* 本文のリンクの下線は、カードの中では付けない。名前やハンドルまで線が引かれて読みにくい */
+.prose .tweet a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.prose .tweet a:hover {
+  color: var(--accent);
+}
+
+.tweet-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.tweet-head img {
+  border-radius: 999px;
+}
+
+.tweet-author {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
+.tweet-name {
+  font-weight: 700;
+}
+
+.prose .tweet .tweet-handle {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.prose .tweet-text {
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.prose .tweet-text a {
+  color: var(--accent);
+}
+
+.tweet-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* 縦長の写真でカードが本文より大きくならないよう、高さを抑えて切り抜く。全体は元のポストで見られる */
+.tweet-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: cover;
+}
+
+.tweet-meta {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}

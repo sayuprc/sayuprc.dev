@@ -11,12 +11,15 @@ import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
 import type { Post } from './post.ts'
+import { embedTweet, tweetIdOf } from './tweet.ts'
 
 export type LoadOptions = {
   dir: string
   now?: Date
   // ローカルのプレビュー用。下書きと予約公開の記事も含める
   includeUnpublished?: boolean
+  // X のポストの取得結果と画像を置く。ビルドのたびに X へ取りに行かないようにする
+  tweetCacheDir: string
 }
 
 type ShikiTransformer = NonNullable<RehypeShikiOptions['transformers']>[number]
@@ -98,7 +101,7 @@ async function readBundle(root: string, dir: string): Promise<Source> {
   }
 }
 
-async function parsePost({ slug, file, assets }: Source, now: Date): Promise<Post> {
+async function parsePost({ slug, file, assets }: Source, now: Date, tweetCacheDir: string): Promise<Post> {
   const { data, content } = matter(await readFile(file, 'utf8'))
   if (typeof data.title !== 'string') throw new Error(`${file}: title がない`)
   const publishedAt = new Date(data.published_at)
@@ -119,7 +122,20 @@ async function parsePost({ slug, file, assets }: Source, now: Date): Promise<Pos
     toc.push({ id, text, depth: node.depth })
   }
 
-  const firstParagraph = tree.children.find((n) => n.type === 'paragraph')
+  // URL だけの段落が X のポストなら、カードに置き換える
+  const tweetAssets: Post['assets'] = []
+  for (const node of tree.children) {
+    if (node.type !== 'paragraph' || node.children.length !== 1) continue
+    const [child] = node.children
+    if (child.type !== 'link' || toString(child) !== child.url) continue
+    const id = tweetIdOf(child.url)
+    const tweet = id && (await embedTweet(id, tweetCacheDir))
+    if (!tweet) continue
+    node.data = { hName: tweet.html.tagName, hProperties: tweet.html.properties, hChildren: tweet.html.children }
+    tweetAssets.push(...tweet.assets)
+  }
+
+  const firstParagraph = tree.children.find((n) => n.type === 'paragraph' && !n.data?.hName)
   return {
     slug,
     title: data.title,
@@ -131,12 +147,18 @@ async function parsePost({ slug, file, assets }: Source, now: Date): Promise<Pos
     excerpt: firstParagraph ? toString(firstParagraph).slice(0, 120) : '',
     toc,
     html: toHtml.stringify(await toHtml.run(tree)),
-    assets,
+    // 同じポストを 2 回埋め込んでも、画像は 1 つだけ出力する
+    assets: [...assets, ...tweetAssets.filter((a, i) => tweetAssets.findIndex((b) => b.path === a.path) === i)],
   }
 }
 
-export async function loadPosts({ dir, now = new Date(), includeUnpublished = false }: LoadOptions): Promise<Post[]> {
-  const posts = await Promise.all((await findSources(dir)).map((s) => parsePost(s, now)))
+export async function loadPosts({
+  dir,
+  now = new Date(),
+  includeUnpublished = false,
+  tweetCacheDir,
+}: LoadOptions): Promise<Post[]> {
+  const posts = await Promise.all((await findSources(dir)).map((s) => parsePost(s, now, tweetCacheDir)))
   return posts
     .filter((p) => includeUnpublished || (!p.draft && !p.scheduled))
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
