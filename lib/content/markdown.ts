@@ -3,6 +3,7 @@ import { renderMarkdown } from '@ox-content/vite-plugin/markdown'
 import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
 import type { Html, Parent, Root } from 'mdast'
 import rehypeStringify from 'rehype-stringify'
+import remarkGemoji from 'remark-gemoji'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
@@ -52,7 +53,7 @@ const EMBED = /^<(?:XPost|Tweet|OgCard|GitHub)\b/
 // 記事に書いた HTML は捨てる。Ox Content が出したカードだけを、そのまま出力する
 const oxHtml = new WeakSet<Html>()
 
-const parser = unified().use(remarkParse).use(remarkGfm)
+const parser = unified().use(remarkParse).use(remarkGfm).use(remarkGemoji)
 const toHtml = unified()
   .use(remarkRehype, {
     handlers: { html: (_state, node: Html) => (oxHtml.has(node) ? { type: 'raw', value: node.value } : undefined) },
