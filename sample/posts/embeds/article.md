@@ -25,3 +25,7 @@ tags: [sample, embed]
 ## GitHub のファイル
 
 <GitHub url="https://github.com/withastro/astro/blob/main/.editorconfig#L1-L5" />
+
+## YouTube の動画
+
+<YouTube url="https://youtu.be/M7lc1UVf-VE" start="5" />
