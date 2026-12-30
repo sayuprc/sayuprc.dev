@@ -28,4 +28,4 @@ tags: [sample, embed]
 
 ## YouTube の動画
 
-<YouTube url="https://youtu.be/jNQXAC9IVRw" start="5" />
+<YouTube url="https://youtu.be/M7lc1UVf-VE" start="5" />
