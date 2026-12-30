@@ -624,6 +624,7 @@ a:hover {
     top: 24px;
     grid-area: 1 / 2 / 3;
     align-self: start;
+    max-height: calc(100dvh * 2 / 3);
     padding-top: 60px;
     border-top: 0;
   }
@@ -642,8 +643,11 @@ a:hover {
   gap: 10px;
   padding: 0 0 0 16px;
   margin: 0;
+  overflow-y: auto;
   font-size: 14px;
   list-style: none;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
   border-left: 1px solid var(--border);
 }
 
