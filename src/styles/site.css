@@ -820,13 +820,6 @@ a:hover {
   font-size: 15px;
 }
 
-.prose blockquote > p:first-child::before {
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--accent);
-  content: 'note: ';
-}
-
 /* Ox Content のカードの色やリンクの見た目は、Ox Content のサイト全体のテーマ (core.css) に定義されていて、
    読み込むとこのサイトの見た目まで変わるので、カードに必要な分だけを、そのダークテーマの値で書き写す。
    取得できなかった X のポストのリンクだけのカードも、これで表示する */
