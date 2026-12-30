@@ -1,8 +1,9 @@
-import type { OxContentOptions } from '@ox-content/vite-plugin'
+import { type OxContentOptions, transformYouTube } from '@ox-content/vite-plugin'
 import { renderMarkdown } from '@ox-content/vite-plugin/markdown'
 import rehypeShiki, { type RehypeShikiOptions } from '@shikijs/rehype'
 import type { Html, Parent, Root } from 'mdast'
 import rehypeStringify from 'rehype-stringify'
+import remarkGemoji from 'remark-gemoji'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
@@ -40,19 +41,20 @@ const codeFrame: ShikiTransformer = {
   },
 }
 
-// 次の行を、ビルド時に内容を取得して Ox Content でカードにする
+// 次の行を、ビルド時に Ox Content でカードやプレーヤーにする。YouTube 以外は、内容を取得してカードにする
 // - <XPost url="https://x.com/<user>/status/<id>" />: X のポスト。画像は public/ox-content/twitter/ に保存する
 // - <OgCard url="https://example.com/" />: 他のサイトのリンク。OGP のタイトルや画像を出す
 // - <GitHub repo="<owner>/<name>" />: GitHub のリポジトリ
+// - <YouTube url="https://youtu.be/<id>" />: YouTube の動画。renderMarkdown は変換しないので、transformYouTube に通す
 const oxContent: OxContentOptions = {
   embeds: { twitter: { fetch: true, lang: 'ja', timeZone: 'Asia/Tokyo', appearance: 'full' } },
 }
-const EMBED = /^<(?:XPost|Tweet|OgCard|GitHub)\b/
+const EMBED = /^<(?:XPost|Tweet|OgCard|GitHub|YouTube)\b/
 
-// 記事に書いた HTML は捨てる。Ox Content が出したカードだけを、そのまま出力する
+// 記事に書いた HTML は捨てる。Ox Content が出した埋め込みだけを、そのまま出力する
 const oxHtml = new WeakSet<Html>()
 
-const parser = unified().use(remarkParse).use(remarkGfm)
+const parser = unified().use(remarkParse).use(remarkGfm).use(remarkGemoji)
 const toHtml = unified()
   .use(remarkRehype, {
     handlers: { html: (_state, node: Html) => (oxHtml.has(node) ? { type: 'raw', value: node.value } : undefined) },
@@ -94,11 +96,12 @@ export async function parseMarkdown(content: string): Promise<Root> {
   return tree
 }
 
-// 埋め込みの行をカードに置き換えてから、HTML にする。file は Ox Content が取得結果の保存先を決めるのに使う
+// 埋め込みの行をカードやプレーヤーに置き換えてから、HTML にする。file は Ox Content が取得結果の保存先を決めるのに使う
 export async function renderHtml(tree: Root, file: string): Promise<string> {
   for (const node of tree.children) {
     if (node.type !== 'html' || !EMBED.test(node.value)) continue
-    node.value = `<div class="embed">${(await renderMarkdown(node.value, file, oxContent)).html}</div>`
+    const { html } = await renderMarkdown(node.value, file, oxContent)
+    node.value = `<div class="embed">${await transformYouTube(html)}</div>`
     oxHtml.add(node)
   }
   return toHtml.stringify(await toHtml.run(tree))

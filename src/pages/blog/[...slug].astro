@@ -3,6 +3,7 @@ import '@ox-content/vite-plugin/styles/github.css'
 import '@ox-content/vite-plugin/styles/ogp.css'
 import '@ox-content/vite-plugin/styles/social.css'
 import '@ox-content/vite-plugin/styles/twitter-full.css'
+import '@ox-content/vite-plugin/styles/youtube.css'
 import type { GetStaticPaths } from 'astro'
 import { formatDate } from '../../../lib/content/post.ts'
 import Base from '../../layouts/Base.astro'
@@ -106,6 +107,7 @@ const jsonLd = JSON.stringify({
   // 読んでいる位置の見出しを目次で強調する
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')]
   const headings = links.map((a) => document.getElementById(a.dataset.id ?? ''))
+  const list = document.querySelector('.toc ol')
   const update = () => {
     let current = 0
     headings.forEach((h, i) => {
@@ -114,6 +116,12 @@ const jsonLd = JSON.stringify({
     links.forEach((a, i) =>
       i === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'),
     )
+    // scrollIntoView はページ本体まで動かすことがあるので、目次の中だけをずらす
+    const link = links[current]?.getBoundingClientRect()
+    const box = list?.getBoundingClientRect()
+    if (list && link && box) {
+      list.scrollTop += Math.min(0, link.top - box.top) + Math.max(0, link.bottom - box.bottom)
+    }
   }
   addEventListener('scroll', update, { passive: true })
   update()
