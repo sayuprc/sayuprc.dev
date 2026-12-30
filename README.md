@@ -55,6 +55,17 @@ CONTENT_DIR/
 - 取得できないとき (削除、非公開など) は、リンクだけのカードになる
 - 取得結果は `.cache/ox-content/twitter/`、アイコンと画像は `public/ox-content/twitter/` に保存する
 
+### YouTube の動画の埋め込み
+
+1 行に動画の URL を書く。`start` を付けると、その秒数から再生する。
+
+```md
+<YouTube url="https://youtu.be/<id>" start="30" />
+```
+
+- 前後は空行で区切る
+- プレーヤーは、プライバシー強化モードの `youtube-nocookie.com` から読み込む
+
 ### リンクのカード
 
 ほかのサイトや GitHub のリンクも同じように 1 行で書くとカードになる。ビルド時に内容を取得する。
@@ -69,7 +80,7 @@ CONTENT_DIR/
 - `GitHub repo=` は、リポジトリの説明、言語、スターとフォークの数を出す
 - `GitHub url=` は、ファイルの中身をコードとして出す。`#L10-L20` を付けると、その行だけを出す
 
-記事に書いた HTML は出力しない。出力するのは、`XPost`、`OgCard`、`GitHub` のカードだけ。
+記事に書いた HTML は出力しない。出力するのは、`XPost`、`OgCard`、`GitHub` のカードと、`YouTube` のプレーヤーだけ。
 
 ## プロジェクトの置き方
 
